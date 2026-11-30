@@ -6,7 +6,6 @@ import { useCurrentUser } from "@/app/hooks/use-current-user";
 import Eselect from "@/components/atoms/Eselect";
 import Einput from "@/components/atoms/Einput";
 import HashloaderComponent from "@/components/Templates/hashloader";
-import { MoreHorizontal } from "lucide-react";
 
 type Option = {
   value: any;
@@ -242,7 +241,7 @@ export default function EmployeeSalaryReview() {
                 className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#0B1220] p-4 sm:p-5 lg:p-6 shadow-xs transition-all hover:shadow-md flex flex-col justify-between"
               >
                 <div>
-                  {/* Card Header: Date range + More Icon */}
+                  {/* Card Header: Date range */}
                   <div className="flex items-center justify-between gap-2 mb-3 sm:mb-3.5">
                     <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-wrap">
                       <span className="text-[13.5px] sm:text-[15px] font-bold text-slate-900 dark:text-white truncate">
@@ -254,12 +253,6 @@ export default function EmployeeSalaryReview() {
                         </span>
                       )}
                     </div>
-                    <button
-                      type="button"
-                      className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-md cursor-pointer shrink-0"
-                    >
-                      <MoreHorizontal className="w-5 h-5" />
-                    </button>
                   </div>
 
                   {/* Gross Salary Banner */}

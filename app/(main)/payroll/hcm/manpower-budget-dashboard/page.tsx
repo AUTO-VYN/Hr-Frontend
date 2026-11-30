@@ -31,7 +31,7 @@ import {
 } from "lucide-react";
 
 export default function ManpowerBudgetDashboard() {
-  const user = useCurrentUser();
+  const user: any = useCurrentUser();
 
   // Tab State: 'dept' = Department wise, 'desig' = Designation wise
   const [dim, setDim] = useState<"dept" | "desig">("dept");
@@ -449,11 +449,10 @@ export default function ManpowerBudgetDashboard() {
             type="button"
             variant="ghost"
             onClick={() => setDim("dept")}
-            className={`border-none font-inherit text-[12px] font-[600] px-[13px] py-[7px] !h-auto rounded-[8px] cursor-pointer whitespace-nowrap transition-colors ${
-              dim === "dept"
+            className={`border-none font-inherit text-[12px] font-[600] px-[13px] py-[7px] !h-auto rounded-[8px] cursor-pointer whitespace-nowrap transition-colors ${dim === "dept"
                 ? "!bg-[#4F46E5] !text-white shadow-xs"
                 : "!bg-transparent !text-[#64748B] dark:!text-[#94A3B8] hover:!text-[#1E293B] dark:hover:!text-[#E7ECF3]"
-            }`}
+              }`}
           >
             Department wise
           </AButton>
@@ -462,11 +461,10 @@ export default function ManpowerBudgetDashboard() {
             type="button"
             variant="ghost"
             onClick={() => setDim("desig")}
-            className={`border-none font-inherit text-[12px] font-[600] px-[13px] py-[7px] !h-auto rounded-[8px] cursor-pointer whitespace-nowrap transition-colors ${
-              dim === "desig"
+            className={`border-none font-inherit text-[12px] font-[600] px-[13px] py-[7px] !h-auto rounded-[8px] cursor-pointer whitespace-nowrap transition-colors ${dim === "desig"
                 ? "!bg-[#4F46E5] !text-white shadow-xs"
                 : "!bg-transparent !text-[#64748B] dark:!text-[#94A3B8] hover:!text-[#1E293B] dark:hover:!text-[#E7ECF3]"
-            }`}
+              }`}
           >
             Designation wise
           </AButton>
@@ -488,18 +486,27 @@ export default function ManpowerBudgetDashboard() {
             </span>
           </div>
           <div className="flex items-baseline gap-[9px] mt-[11px]">
-            <span className="text-[26px] font-[650] tracking-[-0.02em] tabular-nums text-[#1E293B] dark:text-[#E7ECF3]">
-              {Number(stats.filled || 0).toLocaleString("en-IN")}
-            </span>
+            {isLoading ? (
+              <div className="h-[31px] w-[90px] rounded-[6px] bg-slate-200 dark:bg-slate-700/60 animate-pulse my-[2px]" />
+            ) : (
+              <span className="text-[26px] font-[650] tracking-[-0.02em] tabular-nums text-[#1E293B] dark:text-[#E7ECF3]">
+                {Number(stats.filled || 0).toLocaleString("en-IN")}
+              </span>
+            )}
           </div>
           <div className="text-[11.5px] text-[#64748B] dark:text-[#94A3B8] mt-[3px]">
-            on roll today
+            {isLoading ? (
+              <div className="h-[14px] w-[65px] rounded-[4px] bg-slate-100 dark:bg-slate-800 animate-pulse mt-[2px]" />
+            ) : (
+              "on roll today"
+            )}
           </div>
         </div>
 
         {/* KPI 2: New joining this month (Clickable Dialog) */}
         <div
           onClick={() => {
+            if (isLoading) return;
             setDialogSearch("");
             setIsJoinDialogOpen(true);
           }}
@@ -515,18 +522,29 @@ export default function ManpowerBudgetDashboard() {
             </span>
           </div>
           <div className="flex items-baseline gap-[9px] mt-[11px]">
-            <span className="text-[26px] font-[650] tracking-[-0.02em] tabular-nums text-[#1E293B] dark:text-[#E7ECF3]">
-              {Number(newJoin || newJoinData?.length || 0).toLocaleString("en-IN")}
-            </span>
+            {isLoading ? (
+              <div className="h-[31px] w-[50px] rounded-[6px] bg-slate-200 dark:bg-slate-700/60 animate-pulse my-[2px]" />
+            ) : (
+              <span className="text-[26px] font-[650] tracking-[-0.02em] tabular-nums text-[#1E293B] dark:text-[#E7ECF3]">
+                {Number(newJoin || newJoinData?.length || 0).toLocaleString("en-IN")}
+              </span>
+            )}
           </div>
           <div className="text-[11.5px] text-[#64748B] dark:text-[#94A3B8] mt-[3px]">
-            {newJoinData?.length ? `${newJoinData.length} recorded this month` : "this month"}
+            {isLoading ? (
+              <div className="h-[14px] w-[110px] rounded-[4px] bg-slate-100 dark:bg-slate-800 animate-pulse mt-[2px]" />
+            ) : newJoinData?.length ? (
+              `${newJoinData.length} recorded this month`
+            ) : (
+              "this month"
+            )}
           </div>
         </div>
 
         {/* KPI 3: Employees left this month (Clickable Dialog) */}
         <div
           onClick={() => {
+            if (isLoading) return;
             setDialogSearch("");
             setIsLeaveDialogOpen(true);
           }}
@@ -542,12 +560,22 @@ export default function ManpowerBudgetDashboard() {
             </span>
           </div>
           <div className="flex items-baseline gap-[9px] mt-[11px]">
-            <span className="text-[26px] font-[650] tracking-[-0.02em] tabular-nums text-[#1E293B] dark:text-[#E7ECF3]">
-              {Number(leaveEmp || leavingData?.length || 0).toLocaleString("en-IN")}
-            </span>
+            {isLoading ? (
+              <div className="h-[31px] w-[50px] rounded-[6px] bg-slate-200 dark:bg-slate-700/60 animate-pulse my-[2px]" />
+            ) : (
+              <span className="text-[26px] font-[650] tracking-[-0.02em] tabular-nums text-[#1E293B] dark:text-[#E7ECF3]">
+                {Number(leaveEmp || leavingData?.length || 0).toLocaleString("en-IN")}
+              </span>
+            )}
           </div>
           <div className="text-[11.5px] text-[#64748B] dark:text-[#94A3B8] mt-[3px]">
-            {leavingData?.length ? `${leavingData.length} recorded this month` : "this month"}
+            {isLoading ? (
+              <div className="h-[14px] w-[110px] rounded-[4px] bg-slate-100 dark:bg-slate-800 animate-pulse mt-[2px]" />
+            ) : leavingData?.length ? (
+              `${leavingData.length} recorded this month`
+            ) : (
+              "this month"
+            )}
           </div>
         </div>
 
@@ -562,17 +590,29 @@ export default function ManpowerBudgetDashboard() {
             </span>
           </div>
           <div className="flex items-baseline gap-[9px] mt-[11px]">
-            <span className="text-[26px] font-[650] tracking-[-0.02em] tabular-nums text-[#1E293B] dark:text-[#E7ECF3]">
-              {Number(stats.budgeted || 0).toLocaleString("en-IN")}
-            </span>
-            {stats.open > 0 && (
-              <span className="text-[11.5px] font-[600] text-[#F59E0B]">
-                {stats.open} open
-              </span>
+            {isLoading ? (
+              <div className="h-[31px] w-[110px] rounded-[6px] bg-slate-200 dark:bg-slate-700/60 animate-pulse my-[2px]" />
+            ) : (
+              <>
+                <span className="text-[26px] font-[650] tracking-[-0.02em] tabular-nums text-[#1E293B] dark:text-[#E7ECF3]">
+                  {Number(stats.budgeted || 0).toLocaleString("en-IN")}
+                </span>
+                {stats.open > 0 && (
+                  <span className="text-[11.5px] font-[600] text-[#F59E0B]">
+                    {stats.open} open
+                  </span>
+                )}
+              </>
             )}
           </div>
           <div className="text-[11.5px] text-[#64748B] dark:text-[#94A3B8] mt-[3px]">
-            {stats.excessTotal > 0 ? `${stats.excessTotal} over budget` : "on approved budget"}
+            {isLoading ? (
+              <div className="h-[14px] w-[95px] rounded-[4px] bg-slate-100 dark:bg-slate-800 animate-pulse mt-[2px]" />
+            ) : stats.excessTotal > 0 ? (
+              `${stats.excessTotal} over budget`
+            ) : (
+              "on approved budget"
+            )}
           </div>
         </div>
       </div>
@@ -604,11 +644,31 @@ export default function ManpowerBudgetDashboard() {
               </button>
               <div className="flex-1" />
               <span className="text-[11.5px] text-[#64748B] dark:text-[#94A3B8]">
-                Budgeted vs filled · shortfall in amber
+                Filled vs Budgeted headcount · Vacancies highlighted
+
+
+
+
+
+
               </span>
             </div>
 
-            {viewMode === "progress" ? (
+            {isLoading ? (
+              <div className="flex flex-col gap-[8px] mt-[16px]">
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <div
+                    key={i}
+                    className="grid grid-cols-[158px_minmax(0,1fr)_96px_74px] items-center gap-[12px] p-[8px_10px]"
+                  >
+                    <div className="h-[14px] w-[85%] rounded bg-slate-200 dark:bg-slate-700/60 animate-pulse" />
+                    <div className="h-[22px] rounded-[6px] bg-slate-100 dark:bg-slate-800 animate-pulse" />
+                    <div className="h-[14px] w-[50px] ml-auto rounded bg-slate-200 dark:bg-slate-700/60 animate-pulse" />
+                    <div className="h-[14px] w-[28px] ml-auto rounded bg-slate-200 dark:bg-slate-700/60 animate-pulse" />
+                  </div>
+                ))}
+              </div>
+            ) : viewMode === "progress" ? (
               openBars.length > 0 ? (
                 <div className="flex flex-col gap-[3px] mt-[16px] max-h-[210px] overflow-y-auto pr-1">
                   {openBars.map((b, i) => (
@@ -686,7 +746,21 @@ export default function ManpowerBudgetDashboard() {
               </span>
             </div>
 
-            {excessBars.length > 0 ? (
+            {isLoading ? (
+              <div className="flex flex-col gap-[8px] mt-[16px]">
+                {[1, 2].map((i) => (
+                  <div
+                    key={i}
+                    className="grid grid-cols-[158px_minmax(0,1fr)_96px_74px] items-center gap-[12px] p-[8px_10px]"
+                  >
+                    <div className="h-[14px] w-[80%] rounded bg-slate-200 dark:bg-slate-700/60 animate-pulse" />
+                    <div className="h-[22px] rounded-[6px] bg-slate-100 dark:bg-slate-800 animate-pulse" />
+                    <div className="h-[14px] w-[55px] ml-auto rounded bg-slate-200 dark:bg-slate-700/60 animate-pulse" />
+                    <div className="h-[14px] w-[35px] ml-auto rounded bg-slate-200 dark:bg-slate-700/60 animate-pulse" />
+                  </div>
+                ))}
+              </div>
+            ) : excessBars.length > 0 ? (
               <div className="flex flex-col gap-[3px] mt-[16px] max-h-[210px] overflow-y-auto pr-1">
                 {excessBars.map((b, i) => (
                   <div
@@ -742,58 +816,87 @@ export default function ManpowerBudgetDashboard() {
             </div>
 
             <div className="flex items-baseline gap-[8px]">
-              <span className="text-[24px] font-[650] tracking-[-0.02em] tabular-nums text-[#1E293B] dark:text-[#E7ECF3]">
-                {stats.usedPct}%
-              </span>
-              <span className="text-[12px] text-[#64748B] dark:text-[#94A3B8]">
-                of approved budget used
-              </span>
+              {isLoading ? (
+                <div className="h-[29px] w-[75px] rounded-[6px] bg-slate-200 dark:bg-slate-700/60 animate-pulse my-[1px]" />
+              ) : (
+                <>
+                  <span className="text-[24px] font-[650] tracking-[-0.02em] tabular-nums text-[#1E293B] dark:text-[#E7ECF3]">
+                    {stats.usedPct}%
+                  </span>
+                  <span className="text-[12px] text-[#64748B] dark:text-[#94A3B8]">
+                    of approved budget used
+                  </span>
+                </>
+              )}
             </div>
 
             {/* 8px rounded progress bar */}
             <div className="h-[8px] rounded-full bg-[#F8FAFC] dark:bg-[#0E1524] relative overflow-hidden mt-[12px]">
-              <span
-                style={{
-                  width: `${Math.min(100, stats.usedPct)}%`,
-                  background: stats.salaryTint,
-                }}
-                className="absolute inset-[0_auto_0_0] rounded-full transition-all duration-300"
-              />
+              {isLoading ? (
+                <div className="h-full w-full bg-slate-200 dark:bg-slate-700/60 animate-pulse" />
+              ) : (
+                <span
+                  style={{
+                    width: `${Math.min(100, stats.usedPct)}%`,
+                    background: stats.salaryTint,
+                  }}
+                  className="absolute inset-[0_auto_0_0] rounded-full transition-all duration-300"
+                />
+              )}
             </div>
 
             {/* Breakdown table list */}
             <div className="flex flex-col gap-[7px] mt-[14px] pt-[13px] border-t border-[#E2E8F0] dark:border-[#1F2937]">
-              <div className="flex gap-[10px] items-baseline text-[12.5px]">
-                <span className="flex-1 min-w-0 text-[#64748B] dark:text-[#94A3B8]">
-                  Approved budget
-                </span>
-                <span className="shrink-0 font-[600] tabular-nums text-[#1E293B] dark:text-[#E7ECF3]">
-                  ₹{stats.salBudget.toLocaleString("en-IN")} L
-                </span>
-              </div>
+              {isLoading ? (
+                <div className="flex flex-col gap-[9px] py-1">
+                  <div className="flex justify-between items-center">
+                    <div className="h-[14px] w-[100px] rounded bg-slate-100 dark:bg-slate-800 animate-pulse" />
+                    <div className="h-[14px] w-[70px] rounded bg-slate-200 dark:bg-slate-700/60 animate-pulse" />
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <div className="h-[14px] w-[110px] rounded bg-slate-100 dark:bg-slate-800 animate-pulse" />
+                    <div className="h-[14px] w-[70px] rounded bg-slate-200 dark:bg-slate-700/60 animate-pulse" />
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <div className="h-[14px] w-[90px] rounded bg-slate-100 dark:bg-slate-800 animate-pulse" />
+                    <div className="h-[14px] w-[60px] rounded bg-slate-200 dark:bg-slate-700/60 animate-pulse" />
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="flex gap-[10px] items-baseline text-[12.5px]">
+                    <span className="flex-1 min-w-0 text-[#64748B] dark:text-[#94A3B8]">
+                      Approved budget
+                    </span>
+                    <span className="shrink-0 font-[600] tabular-nums text-[#1E293B] dark:text-[#E7ECF3]">
+                      ₹{stats.salBudget.toLocaleString("en-IN")} L
+                    </span>
+                  </div>
 
-              <div className="flex gap-[10px] items-baseline text-[12.5px]">
-                <span className="flex-1 min-w-0 text-[#64748B] dark:text-[#94A3B8]">
-                  Actual salary cost
-                </span>
-                <span className="shrink-0 font-[600] tabular-nums text-[#1E293B] dark:text-[#E7ECF3]">
-                  ₹{stats.salActual.toLocaleString("en-IN")} L
-                </span>
-              </div>
+                  <div className="flex gap-[10px] items-baseline text-[12.5px]">
+                    <span className="flex-1 min-w-0 text-[#64748B] dark:text-[#94A3B8]">
+                      Actual salary cost
+                    </span>
+                    <span className="shrink-0 font-[600] tabular-nums text-[#1E293B] dark:text-[#E7ECF3]">
+                      ₹{stats.salActual.toLocaleString("en-IN")} L
+                    </span>
+                  </div>
 
-              <div className="flex gap-[10px] items-baseline text-[12.5px]">
-                <span className="flex-1 min-w-0 text-[#64748B] dark:text-[#94A3B8]">
-                  {stats.salActual > stats.salBudget ? "Over budget by" : "Head-room left"}
-                </span>
-                <span
-                  style={{
-                    color: stats.salActual > stats.salBudget ? "#E11D48" : "#10B981",
-                  }}
-                  className="shrink-0 font-[600] tabular-nums"
-                >
-                  ₹{Math.abs(stats.salBudget - stats.salActual).toLocaleString("en-IN")} L
-                </span>
-              </div>
+                  <div className="flex gap-[10px] items-baseline text-[12.5px]">
+                    <span className="flex-1 min-w-0 text-[#64748B] dark:text-[#94A3B8]">
+                      {stats.salActual > stats.salBudget ? "Over budget by" : "Head-room left"}
+                    </span>
+                    <span
+                      style={{
+                        color: stats.salActual > stats.salBudget ? "#E11D48" : "#10B981",
+                      }}
+                      className="shrink-0 font-[600] tabular-nums"
+                    >
+                      ₹{Math.abs(stats.salBudget - stats.salActual).toLocaleString("en-IN")} L
+                    </span>
+                  </div>
+                </>
+              )}
             </div>
           </div>
 
@@ -808,67 +911,76 @@ export default function ManpowerBudgetDashboard() {
               </h2>
             </div>
 
-            <div className="flex flex-col gap-[9px]">
-              {/* Item 1: New joinings */}
-              <div className="flex items-center gap-[11px] border border-[#E2E8F0] dark:border-[#1F2937] border-l-[3px] border-l-[#4F46E5] rounded-[10px] p-[10px_12px] bg-white dark:bg-[#111827]">
-                <span className="flex-1 min-w-0">
-                  <span className="block text-[12.5px] font-[550] text-[#1E293B] dark:text-[#E7ECF3]">
-                    New joinings
-                  </span>
-                  <span className="block text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-[2px]">
-                    {newJoinData?.length ? `${newJoinData.length} joined this month` : "recorded this month"}
-                  </span>
-                </span>
-                <span className="shrink-0 text-[16px] font-[650] tabular-nums text-[#4F46E5] dark:text-[#8B84FF]">
-                  {Number(newJoin || newJoinData?.length || 0).toLocaleString("en-IN")}
-                </span>
+            {isLoading ? (
+              <div className="flex flex-col gap-[9px]">
+                <div className="h-[52px] rounded-[10px] bg-slate-100 dark:bg-slate-800/70 animate-pulse" />
+                <div className="h-[52px] rounded-[10px] bg-slate-100 dark:bg-slate-800/70 animate-pulse" />
+                <div className="h-[52px] rounded-[10px] bg-slate-100 dark:bg-slate-800/70 animate-pulse" />
+                <div className="h-[52px] rounded-[10px] bg-slate-100 dark:bg-slate-800/70 animate-pulse" />
               </div>
+            ) : (
+              <div className="flex flex-col gap-[9px]">
+                {/* Item 1: New joinings */}
+                <div className="flex items-center gap-[11px] border border-[#E2E8F0] dark:border-[#1F2937] border-l-[3px] border-l-[#4F46E5] rounded-[10px] p-[10px_12px] bg-white dark:bg-[#111827]">
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-[12.5px] font-[550] text-[#1E293B] dark:text-[#E7ECF3]">
+                      New joinings
+                    </span>
+                    <span className="block text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-[2px]">
+                      {newJoinData?.length ? `${newJoinData.length} joined this month` : "recorded this month"}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-[16px] font-[650] tabular-nums text-[#4F46E5] dark:text-[#8B84FF]">
+                    {Number(newJoin || newJoinData?.length || 0).toLocaleString("en-IN")}
+                  </span>
+                </div>
 
-              {/* Item 2: Open positions */}
-              <div className="flex items-center gap-[11px] border border-[#E2E8F0] dark:border-[#1F2937] border-l-[3px] border-l-[#10B981] rounded-[10px] p-[10px_12px] bg-white dark:bg-[#111827]">
-                <span className="flex-1 min-w-0">
-                  <span className="block text-[12.5px] font-[550] text-[#1E293B] dark:text-[#E7ECF3]">
-                    Open positions
+                {/* Item 2: Open positions */}
+                <div className="flex items-center gap-[11px] border border-[#E2E8F0] dark:border-[#1F2937] border-l-[3px] border-l-[#10B981] rounded-[10px] p-[10px_12px] bg-white dark:bg-[#111827]">
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-[12.5px] font-[550] text-[#1E293B] dark:text-[#E7ECF3]">
+                      Open positions
+                    </span>
+                    <span className="block text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-[2px]">
+                      across {activeDataset.length} {dimension}s
+                    </span>
                   </span>
-                  <span className="block text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-[2px]">
-                    across {activeDataset.length} {dimension}s
+                  <span className="shrink-0 text-[16px] font-[650] tabular-nums text-[#10B981]">
+                    {Number(stats.open || 0).toLocaleString("en-IN")}
                   </span>
-                </span>
-                <span className="shrink-0 text-[16px] font-[650] tabular-nums text-[#10B981]">
-                  {Number(stats.open || 0).toLocaleString("en-IN")}
-                </span>
-              </div>
+                </div>
 
-              {/* Item 3: Employees left */}
-              <div className="flex items-center gap-[11px] border border-[#E2E8F0] dark:border-[#1F2937] border-l-[3px] border-l-[#E11D48] rounded-[10px] p-[10px_12px] bg-white dark:bg-[#111827]">
-                <span className="flex-1 min-w-0">
-                  <span className="block text-[12.5px] font-[550] text-[#1E293B] dark:text-[#E7ECF3]">
-                    Employees left
+                {/* Item 3: Employees left */}
+                <div className="flex items-center gap-[11px] border border-[#E2E8F0] dark:border-[#1F2937] border-l-[3px] border-l-[#E11D48] rounded-[10px] p-[10px_12px] bg-white dark:bg-[#111827]">
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-[12.5px] font-[550] text-[#1E293B] dark:text-[#E7ECF3]">
+                      Employees left
+                    </span>
+                    <span className="block text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-[2px]">
+                      {leavingData?.length ? `${leavingData.length} left this month` : "recorded this month"}
+                    </span>
                   </span>
-                  <span className="block text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-[2px]">
-                    {leavingData?.length ? `${leavingData.length} left this month` : "recorded this month"}
+                  <span className="shrink-0 text-[16px] font-[650] tabular-nums text-[#E11D48]">
+                    {Number(leaveEmp || leavingData?.length || 0).toLocaleString("en-IN")}
                   </span>
-                </span>
-                <span className="shrink-0 text-[16px] font-[650] tabular-nums text-[#E11D48]">
-                  {Number(leaveEmp || leavingData?.length || 0).toLocaleString("en-IN")}
-                </span>
-              </div>
+                </div>
 
-              {/* Item 4: Excess headcount */}
-              <div className="flex items-center gap-[11px] border border-[#E2E8F0] dark:border-[#1F2937] border-l-[3px] border-l-[#F59E0B] rounded-[10px] p-[10px_12px] bg-white dark:bg-[#111827]">
-                <span className="flex-1 min-w-0">
-                  <span className="block text-[12.5px] font-[550] text-[#1E293B] dark:text-[#E7ECF3]">
-                    Excess headcount
+                {/* Item 4: Excess headcount */}
+                <div className="flex items-center gap-[11px] border border-[#E2E8F0] dark:border-[#1F2937] border-l-[3px] border-l-[#F59E0B] rounded-[10px] p-[10px_12px] bg-white dark:bg-[#111827]">
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-[12.5px] font-[550] text-[#1E293B] dark:text-[#E7ECF3]">
+                      Excess headcount
+                    </span>
+                    <span className="block text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-[2px]">
+                      over approved budget
+                    </span>
                   </span>
-                  <span className="block text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-[2px]">
-                    over approved budget
+                  <span className="shrink-0 text-[16px] font-[650] tabular-nums text-[#F59E0B]">
+                    {Number(stats.excessTotal || 0).toLocaleString("en-IN")}
                   </span>
-                </span>
-                <span className="shrink-0 text-[16px] font-[650] tabular-nums text-[#F59E0B]">
-                  {Number(stats.excessTotal || 0).toLocaleString("en-IN")}
-                </span>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </div>

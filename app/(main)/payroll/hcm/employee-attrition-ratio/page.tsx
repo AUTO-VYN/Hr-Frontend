@@ -14,7 +14,7 @@ const cardClass =
   "bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1F2937] rounded-[12px] shadow-[0_1px_2px_rgba(15,23,42,0.04),0_10px_26px_-14px_rgba(15,23,42,0.14)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.4),0_10px_26px_-14px_rgba(0,0,0,0.6)]";
 
 export default function EmployeeAttritionRatioPage() {
-  const user = useCurrentUser();
+  const user: any = useCurrentUser();
   const { handleExcelDownload, isLoading: isExcelLoading } = useExcelDownload();
 
   const [isLoading, setIsLoading] = useState(false);
@@ -349,11 +349,11 @@ export default function EmployeeAttritionRatioPage() {
           initialPageSize={pageSize}
           height="580px"
           showTopSearch={false}
-          showExcelExport={false}
+          showExcelExport={true }
           showColumnFilters={true}
           columnFiltersResetTrigger={resetFilterTrigger}
           footerTextMode="pageItems"
-          containerClassName="!border-0 !rounded-none shadow-none [&_table]:w-full [&_table]:border-collapse [&_th]:!bg-[#F8FAFC] dark:[&_th]:!bg-[#0E1524] [&_th]:!border-b [&_th]:!border-[#E2E8F0] dark:[&_th]:!border-[#1F2937] [&_th]:!py-[9px] [&_th]:!px-[10px] [&_th]:!text-[10.5px] [&_th]:!font-[700] [&_th]:!tracking-[0.05em] [&_th]:!uppercase [&_th]:!text-[#64748B] dark:[&_th]:!text-[#94A3B8] [&_td]:!py-[10px] [&_td]:!px-[10px] [&_td]:!border-b [&_td]:!border-[#E2E8F0] dark:[&_td]:!border-[#1F2937] [&_tbody_tr]:hover:!bg-[#F8FAFC] dark:[&_tbody_tr]:hover:!bg-[#0E1524] [&>div:last-child]:!bg-[#F8FAFC] dark:[&>div:last-child]:!bg-[#0E1524] [&>div:last-child]:!border-t [&>div:last-child]:!border-[#E2E8F0] dark:[&>div:last-child]:!border-[#1F2937] [&>div:last-child]:!py-[12px] [&>div:last-child]:!px-[18px]"
+          containerClassName="!border-0 !rounded-none shadow-none [&_table]:w-full [&_table]:!border-separate [&_table]:!border-spacing-0 [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-20 [&_thead]:!bg-[#F8FAFC] dark:[&_thead]:!bg-[#0E1524] [&_thead_tr]:!bg-[#F8FAFC] dark:[&_thead_tr]:!bg-[#0E1524] [&_th]:!bg-[#F8FAFC] dark:[&_th]:!bg-[#0E1524] [&_th]:!border-b [&_th]:!border-[#E2E8F0] dark:[&_th]:!border-[#1F2937] [&_th]:!py-[9px] [&_th]:!px-[10px] [&_th]:!text-[10.5px] [&_th]:!font-[700] [&_th]:!tracking-[0.05em] [&_th]:!uppercase [&_th]:!text-[#64748B] dark:[&_th]:!text-[#94A3B8] [&_td]:!py-[10px] [&_td]:!px-[10px] [&_td]:!border-b [&_td]:!border-[#E2E8F0] dark:[&_td]:!border-[#1F2937] [&_tbody_tr]:hover:!bg-[#F8FAFC] dark:[&_tbody_tr]:hover:!bg-[#0E1524] [&>div:last-child]:!bg-[#F8FAFC] dark:[&>div:last-child]:!bg-[#0E1524] [&>div:last-child]:!border-t [&>div:last-child]:!border-[#E2E8F0] dark:[&>div:last-child]:!border-[#1F2937] [&>div:last-child]:!py-[12px] [&>div:last-child]:!px-[18px]"
           headerClassName="!text-[10.5px] !font-[700] !tracking-[0.05em] !uppercase !text-[#64748B] dark:!text-[#94A3B8] !bg-[#F8FAFC] dark:!bg-[#0E1524] !py-[9px] !px-[10px] !border-b !border-[#E2E8F0] dark:!border-[#1F2937]"
         />
       </div>

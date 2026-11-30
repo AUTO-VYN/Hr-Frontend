@@ -63,7 +63,7 @@ const selectTriggerClass =
   "!h-[38px] w-full min-w-0 !rounded-[9px] !border border-[#E2E8F0] dark:!border-[#1F2937] !bg-white dark:!bg-[#0E1524] px-2.5 !text-[12.5px] !text-[#1E293B] dark:!text-[#E7ECF3] focus-within:!border-[#4F46E5] dark:focus-within:!border-[#8B84FF] focus-within:!ring-0 !shadow-none";
 
 export default function EmployeeLocationTransferPage() {
-  const user = useCurrentUser();
+  const user: any = useCurrentUser();
 
   const [isLoading, setIsLoading] = useState(false);
   const [transferOptions, setTransferOptions] = useState<Option[]>([]);
@@ -82,7 +82,7 @@ export default function EmployeeLocationTransferPage() {
     CurrtBranch: "",
     TransferTo: "",
     TransferType: "Permanent transfer",
-    EffectiveDate: new Date().toISOString().slice(0, 10),
+    EffectiveDate: "",
     Reason: "",
     CreatedBy: user?.name ?? "",
     loginEMPCODE: user?.EMPCODE ?? "",
@@ -314,10 +314,6 @@ export default function EmployeeLocationTransferPage() {
         ? [{ label: "Region", value: employee.REGION || employee.Region }]
         : []),
       {
-        label: "Department",
-        value: employee.DIVISION || employee.Dept_Name || "—",
-      },
-      {
         label: "Designation",
         value: employee.EMPLOYEEDESIGNATION || employee.Desg_Name || "—",
       },
@@ -348,12 +344,12 @@ export default function EmployeeLocationTransferPage() {
           ? "Destination is the same as current branch"
           : `Moving to ${destinationBranchName || "destination"}`,
     },
-    {
-      valid: Boolean(formData.EffectiveDate),
-      message: formData.EffectiveDate
-        ? `Effective from ${formatDate(formData.EffectiveDate)}`
-        : "Effective date missing",
-    },
+    // {
+    //   valid: Boolean(formData.EffectiveDate),
+    //   message: formData.EffectiveDate
+    //     ? `Effective from ${formatDate(formData.EffectiveDate)}`
+    //     : "Effective date missing",
+    // },
     {
       valid: Boolean(formData.Reason.trim()),
       message: formData.Reason.trim()
@@ -524,7 +520,7 @@ export default function EmployeeLocationTransferPage() {
         CurrtBranch: "",
         TransferTo: "",
         TransferType: "Permanent transfer",
-        EffectiveDate: new Date().toISOString().slice(0, 10),
+        EffectiveDate: "",
         Reason: "",
       }));
     } catch (error: any) {
@@ -556,7 +552,7 @@ export default function EmployeeLocationTransferPage() {
       CurrtBranch: "",
       TransferTo: "",
       TransferType: "Permanent transfer",
-      EffectiveDate: new Date().toISOString().slice(0, 10),
+      EffectiveDate: "",
       Reason: "",
     }));
   };
@@ -763,8 +759,7 @@ export default function EmployeeLocationTransferPage() {
 
               <span className="text-right text-[11.5px] text-[#64748B] dark:text-[#94A3B8]">
                 {employeeSelected
-                  ? `${employee?.EMPLOYEEDESIGNATION ?? "Employee"}${employee?.DIVISION ? ` · ${employee.DIVISION}` : ""
-                  }`
+                  ? (employee?.EMPLOYEEDESIGNATION ?? "Employee")
                   : "Search by code or name"}
               </span>
             </div>

@@ -155,11 +155,24 @@ export default function MonthWiseEmployeeSalaryPage({
             item.Name ||
             item.label ||
             "";
+
+          const rawCode = String(code || "").trim();
+          let cleanName = String(name || "").trim();
+
+          if (rawCode && cleanName.startsWith(rawCode)) {
+            cleanName = cleanName
+              .slice(rawCode.length)
+              .trim()
+              .replace(/^[-·–:]\s*/, "");
+          }
+
+          const label = cleanName ? `${rawCode} · ${cleanName}` : rawCode;
+
           return {
             value: String(code),
-            label: name ? `${code} · ${name}` : String(code),
+            label: label,
             empCode: code,
-            empName: name,
+            empName: cleanName || code,
           };
         });
         setEmployeeOptions(options);

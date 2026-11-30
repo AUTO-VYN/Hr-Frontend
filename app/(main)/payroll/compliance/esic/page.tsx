@@ -15,7 +15,6 @@ import {
 import { useCurrentUser } from "@/app/hooks/use-current-user";
 import useExcelDownload from "@/app/hooks/excel-download";
 import Eselect from "@/components/atoms/Eselect";
-import Einput from "@/components/atoms/Einput";
 import DataTable from "@/components/Templates/reacttable";
 import HashloaderComponent from "@/components/Templates/hashloader";
 import AButton from "@/components/atoms/Button";
@@ -891,7 +890,6 @@ const columns = useMemo(
               columns={columns}
               data={filteredRows}
               height={520}
-              initialPageSize={10}
               showPageSizeInFooter={true}
               showTopSearch={true}
               showExcelExport={true}

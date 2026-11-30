@@ -296,22 +296,20 @@ export default function EmployeeVacantPositionPage() {
             <button
               type="button"
               onClick={() => handleOptionChange("branch")}
-              className={`px-[12px] py-[6px] rounded-[8px] text-[12px] font-[600] transition-colors cursor-pointer border-0 ${
-                selectedOption === "branch"
+              className={`px-[12px] py-[6px] rounded-[8px] text-[12px] font-[600] transition-colors cursor-pointer border-0 ${selectedOption === "branch"
                   ? "bg-[#4F46E5] text-white shadow-xs"
                   : "bg-transparent text-[#64748B] dark:text-[#94A3B8] hover:text-[#1E293B] dark:hover:text-[#E7ECF3]"
-              }`}
+                }`}
             >
               Branch Wise
             </button>
             <button
               type="button"
               onClick={() => handleOptionChange("department")}
-              className={`px-[12px] py-[6px] rounded-[8px] text-[12px] font-[600] transition-colors cursor-pointer border-0 ${
-                selectedOption === "department"
+              className={`px-[12px] py-[6px] rounded-[8px] text-[12px] font-[600] transition-colors cursor-pointer border-0 ${selectedOption === "department"
                   ? "bg-[#4F46E5] text-white shadow-xs"
                   : "bg-transparent text-[#64748B] dark:text-[#94A3B8] hover:text-[#1E293B] dark:hover:text-[#E7ECF3]"
-              }`}
+                }`}
             >
               Department Wise
             </button>
@@ -383,7 +381,7 @@ export default function EmployeeVacantPositionPage() {
             columnFiltersResetTrigger={resetTrigger}
             footerTextMode="pageItems"
             onRowDoubleClick={onRowDoubleClick}
-            containerClassName="border-0 shadow-none rounded-none bg-transparent"
+            containerClassName="!border-0 !rounded-none shadow-none [&_table]:w-full [&_table]:!border-separate [&_table]:!border-spacing-0 [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-20 [&_thead]:!bg-[#F8FAFC] dark:[&_thead]:!bg-[#0E1524] [&_thead_tr]:!bg-[#F8FAFC] dark:[&_thead_tr]:!bg-[#0E1524] [&_th]:!bg-[#F8FAFC] dark:[&_th]:!bg-[#0E1524] [&_th]:!border-b [&_th]:!border-[#E2E8F0] dark:[&_th]:!border-[#1F2937] [&_th]:!py-[9px] [&_th]:!px-[10px] [&_th]:!text-[10.5px] [&_th]:!font-[700] [&_th]:!tracking-[0.05em] [&_th]:!uppercase [&_th]:!text-[#64748B] dark:[&_th]:!text-[#94A3B8] [&_td]:!py-[10px] [&_td]:!px-[10px] [&_td]:!border-b [&_td]:!border-[#E2E8F0] dark:[&_td]:!border-[#1F2937] [&_tbody_tr]:hover:!bg-[#F8FAFC] dark:[&_tbody_tr]:hover:!bg-[#0E1524] [&>div:last-child]:!bg-[#F8FAFC] dark:[&>div:last-child]:!bg-[#0E1524] [&>div:last-child]:!border-t [&>div:last-child]:!border-[#E2E8F0] dark:[&>div:last-child]:!border-[#1F2937] [&>div:last-child]:!py-[12px] [&>div:last-child]:!px-[18px]"
           />
         </div>
       </div>

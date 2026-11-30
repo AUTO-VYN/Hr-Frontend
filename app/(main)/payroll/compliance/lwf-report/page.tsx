@@ -468,7 +468,6 @@ const columns = useMemo(
               columns={columns}
               data={rows}
               height={520}
-              initialPageSize={25}
               showPageSizeInFooter={true}
               showTopSearch={true}
               showExcelExport={true}

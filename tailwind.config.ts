@@ -42,6 +42,9 @@ const config: Config = {
       boxShadow: {
         card: "var(--shadow)",
       },
+      fontSize: {
+        md: ["1rem", { lineHeight: "1.5rem" }],
+      },
     },
   },
   plugins: [],

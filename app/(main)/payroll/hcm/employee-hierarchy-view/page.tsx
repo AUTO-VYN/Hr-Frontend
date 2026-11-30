@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import axios from "axios";
 import Swal from "sweetalert2";
 import { useCurrentUser } from "@/app/hooks/use-current-user";
-import CustomSelectSearch from "@/components/atoms/Select";
+import Eselect from "@/components/atoms/Eselect";
 import { Button } from "@/components/ui/button";
 import { BarChart } from "@/components/atoms/chart";
 import {
@@ -103,7 +103,7 @@ function getSubtitle(node: any) {
 }
 
 const EmployeeHierarchyView = () => {
-  const user = useCurrentUser();
+  const user: any = useCurrentUser();
 
   // Form & selection state
   const [formData, setFormData] = useState({
@@ -121,6 +121,7 @@ const EmployeeHierarchyView = () => {
   const [hierarchyData, setHeads] = useState<any[]>([]);
   const [TeamView, setTeamView] = useState<any[]>([]);
   const [successors, setSuccessors] = useState<any[]>([]);
+  const [employeeProfile, setEmployeeProfile] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [loadingFor, setLoadingForHead] = useState(false);
   const [viewMode, setViewMode] = useState<"tree" | "orgchart" | "both">("tree");
@@ -393,7 +394,23 @@ const EmployeeHierarchyView = () => {
         currentHeads.find((item: any) => item.empcode === empcode) ||
         EMPLOYEE.find((i: any) => (i.value ?? i.EmpCode) === empcode);
 
-      const formatted = dataformat([...successorsList, targetHead], targetHead);
+      const allRowsMap = new Map();
+      (currentHeads || []).forEach((h: any) => {
+        const code = h.empcode || h.Misc_Abbr || h.value;
+        if (code) allRowsMap.set(String(code), h);
+      });
+      if (targetHead) {
+        const code = targetHead.empcode || targetHead.Misc_Abbr || targetHead.value;
+        if (code) allRowsMap.set(String(code), { ...targetHead, ...(allRowsMap.get(String(code)) || {}) });
+      }
+      (successorsList || []).forEach((s: any) => {
+        const code = s.empcode || s.Misc_Abbr || s.value;
+        if (code) allRowsMap.set(String(code), s);
+      });
+      const allRows = Array.from(allRowsMap.values());
+      const rootHead = currentHeads && currentHeads.length > 0 ? currentHeads[0] : targetHead;
+
+      const formatted = dataformat(allRows, rootHead);
       setTeamView(formatted);
     } catch (error) {
       console.error("Error fetching successors:", error);
@@ -401,6 +418,44 @@ const EmployeeHierarchyView = () => {
       setLoading(false);
     }
   };
+
+  // Fetch complete employee profile details using getEmpDetailsForTransfer
+  const fetchEmployeeProfile = async (empCode: string) => {
+    if (!empCode || !compCode) {
+      setEmployeeProfile(null);
+      return;
+    }
+    try {
+      const response = await axios.post(
+        `${process.env.NEXT_PUBLIC_URL}/EmployeeReferenceDetails/getEmpDetailsForTransfer`,
+        { EmpCode: empCode },
+        {
+          headers: {
+            compcode: compCode,
+            name: user?.name,
+          },
+        }
+      );
+      const info = response.data?.basicInfo || response.data?.data || null;
+      if (info) {
+        setEmployeeProfile(info);
+      } else {
+        setEmployeeProfile(null);
+      }
+    } catch (error) {
+      console.error("Error fetching employee profile details:", error);
+      setEmployeeProfile(null);
+    }
+  };
+
+  useEffect(() => {
+    const code = empcodeSucc || formData.empcode;
+    if (code && compCode) {
+      fetchEmployeeProfile(code);
+    } else {
+      setEmployeeProfile(null);
+    }
+  }, [formData.empcode, empcodeSucc, compCode]);
 
   // Selected Employee Details Resolution
   const selectedEmployeeObj = useMemo(() => {
@@ -415,8 +470,9 @@ const EmployeeHierarchyView = () => {
       ...(fromEmpList || {}),
       ...(fromHeads || {}),
       ...(fromSucc || {}),
+      ...(employeeProfile || {}),
     };
-  }, [EMPLOYEE, hierarchyData, successors, formData.empcode, empcodeSucc]);
+  }, [EMPLOYEE, hierarchyData, successors, formData.empcode, empcodeSucc, employeeProfile]);
 
   // Splitting hierarchyData into upstream managers vs the currently focused node
   const { upstreamHeads, activeNode } = useMemo(() => {
@@ -429,13 +485,13 @@ const EmployeeHierarchyView = () => {
     if (activeIndex !== -1) {
       return {
         upstreamHeads: hierarchyData.slice(0, activeIndex),
-        activeNode: hierarchyData[activeIndex],
+        activeNode: { ...hierarchyData[activeIndex], ...(selectedEmployeeObj || {}) },
       };
     }
 
     return {
       upstreamHeads: hierarchyData.slice(0, hierarchyData.length - 1),
-      activeNode: hierarchyData[hierarchyData.length - 1] || selectedEmployeeObj,
+      activeNode: { ...(hierarchyData[hierarchyData.length - 1] || {}), ...(selectedEmployeeObj || {}) },
     };
   }, [hierarchyData, empcodeSucc, formData.empcode, selectedEmployeeObj]);
 
@@ -456,13 +512,13 @@ const EmployeeHierarchyView = () => {
     (successors.reduce((acc, curr) => acc + (Number(curr.total_under) || 0), 0) ||
       (successors.length > 0 ? 1 : 0));
   const sameDeptCount = useMemo(() => {
-    if (!selectedEmployeeObj?.Dept_Name && !selectedEmployeeObj?.department) {
+    if (!selectedEmployeeObj?.Dept_Name && !selectedEmployeeObj?.department && !selectedEmployeeObj?.Department) {
       return Math.min(directReportsCount, Math.ceil(directReportsCount * 0.5));
     }
     const targetDept =
-      selectedEmployeeObj?.Dept_Name || selectedEmployeeObj?.department;
+      selectedEmployeeObj?.Dept_Name || selectedEmployeeObj?.department || selectedEmployeeObj?.Department;
     const count = successors.filter(
-      (s: any) => (s.Dept_Name || s.department) === targetDept
+      (s: any) => (s.Dept_Name || s.department || s.Department) === targetDept
     ).length;
     return count > 0 ? count : Math.min(directReportsCount, 2);
   }, [selectedEmployeeObj, successors, directReportsCount]);
@@ -477,6 +533,19 @@ const EmployeeHierarchyView = () => {
       { name: "Same Dept", y: sameDeptCount, color: "#F59E0B" },
     ];
   }, [directReportsCount, totalUnderCount, sameDeptCount]);
+
+  const spanOfControlOptions = useMemo(
+    () => ({
+      yAxis: {
+        min: 0,
+        minRange: 6,
+        softMax: 6,
+        allowDecimals: false,
+        tickInterval: 2,
+      },
+    }),
+    []
+  );
 
   return (
     <main className="min-h-screen bg-[#F8FAFC] dark:bg-[#0A0F1C] text-[#1E293B] dark:text-[#E7ECF3] font-['Inter',system-ui,sans-serif] p-4 sm:p-6 space-y-4">
@@ -554,13 +623,14 @@ const EmployeeHierarchyView = () => {
         <div className="rounded-[12px] border border-[#E2E8F0] dark:border-[#1F2937] bg-white dark:bg-[#111827] p-3.5 sm:p-4 shadow-sm">
           <div className="flex flex-wrap items-end gap-2.5 sm:gap-3">
             <div className="w-full sm:min-w-[260px] sm:max-w-md sm:flex-1">
-              <CustomSelectSearch
+              <Eselect
                 name="empcode"
                 title="Search Employee"
                 placeholder="Employee code or name..."
-                options={EMPLOYEE}
-                selectedValue={formData.empcode}
+                option={EMPLOYEE}
+                initialValue={formData.empcode}
                 handleInputChange={handleChange}
+                className="!h-[38px] !text-[12.5px] !rounded-[10px] !border-[#E2E8F0] dark:!border-[#1F2937] !bg-white dark:!bg-[#0E1524] !text-[#1E293B] dark:!text-[#E7ECF3] shadow-none"
               />
             </div>
 
@@ -825,14 +895,24 @@ const EmployeeHierarchyView = () => {
 
                 <div className="mt-3.5 space-y-2 text-[12.5px]">
                   {[
-                    ["Employee code", selectedEmployeeObj?.empcode || selectedEmployeeObj?.value || formData.empcode],
-                    ["Name", selectedEmployeeObj?.EmployeeName || selectedEmployeeObj?.label],
-                    ["Designation", selectedEmployeeObj?.Desg_Name || selectedEmployeeObj?.designation || "—"],
-                    ["Department", selectedEmployeeObj?.Dept_Name || selectedEmployeeObj?.department || "—"],
-                    ["Branch", selectedEmployeeObj?.Loc_Name || selectedEmployeeObj?.branch || "—"],
+                    ["Employee code", selectedEmployeeObj?.empcode || selectedEmployeeObj?.Emp_Code || selectedEmployeeObj?.value || formData.empcode],
+                    ["Name", selectedEmployeeObj?.EmployeeName || selectedEmployeeObj?.Emp_Name || selectedEmployeeObj?.FullName || selectedEmployeeObj?.label],
+                    ["Designation", selectedEmployeeObj?.Desg_Name || selectedEmployeeObj?.designation || selectedEmployeeObj?.Designation || "—"],
+                    ["Department", selectedEmployeeObj?.Dept_Name || selectedEmployeeObj?.department || selectedEmployeeObj?.Department || "—"],
+                    ["Branch", selectedEmployeeObj?.Loc_Name || selectedEmployeeObj?.branch || selectedEmployeeObj?.Location || selectedEmployeeObj?.Branch || "—"],
                     ["Reports to", selectedEmployeeObj?.HeadName || (upstreamHeads.length > 0 ? upstreamHeads[upstreamHeads.length - 1]?.EmployeeName : "—")],
-                    ["Date of joining", selectedEmployeeObj?.DOJ || selectedEmployeeObj?.Date_Of_Join || "—"],
-                    ["Mobile", selectedEmployeeObj?.Mobile_No || selectedEmployeeObj?.mobile || "—"],
+                    [
+                      "Date of joining",
+                      (() => {
+                        const d = selectedEmployeeObj?.DOJ || selectedEmployeeObj?.Date_Of_Join || selectedEmployeeObj?.DateOfJoin;
+                        if (!d) return "—";
+                        const dt = new Date(d);
+                        return !isNaN(dt.getTime())
+                          ? dt.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
+                          : d;
+                      })(),
+                    ],
+                    ["Mobile", selectedEmployeeObj?.Mobile_No || selectedEmployeeObj?.mobile || selectedEmployeeObj?.Mobile || "—"],
                     ["Grade", selectedEmployeeObj?.Grade || selectedEmployeeObj?.grade || "L1"],
                   ].map(([label, val]) => (
                     <div key={label} className="flex gap-2.5 items-baseline py-1">
@@ -912,6 +992,7 @@ const EmployeeHierarchyView = () => {
                     showGridLines={false}
                     showLegend={false}
                     showDataLabels={true}
+                    options={spanOfControlOptions}
                     className="w-full"
                   />
                 </div>
@@ -953,7 +1034,10 @@ const EmployeeHierarchyView = () => {
 
       {/* Dialog for Adding Employee Under current person */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="w-[calc(100%-2rem)] max-w-lg bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1F2937] !shadow-none shadow-none p-4 sm:p-6 rounded-[12px] focus:outline-none">
+        <DialogContent
+          onOpenAutoFocus={(e) => e.preventDefault()}
+          className="w-[calc(100%-2rem)] max-w-lg bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1F2937] !shadow-none shadow-none p-4 sm:p-6 rounded-[12px] focus:outline-none"
+        >
           <DialogHeader>
             <DialogTitle className="text-[14px] sm:text-[15px] font-semibold text-[#1E293B] dark:text-[#E7ECF3] leading-snug break-words">
               Add Employee Under{" "}
@@ -965,14 +1049,14 @@ const EmployeeHierarchyView = () => {
             <div className="my-2 border-b border-[#E2E8F0] dark:border-[#1F2937]" />
             <DialogDescription className="space-y-3 pt-2 text-left">
               <div className="w-full">
-                <CustomSelectSearch
+                <Eselect
                   name="HeadUnder"
                   title="Select employee to add under"
                   placeholder="Search employee..."
-                  options={EMPLOYEE}
-                  selectedValue={formData.HeadUnder}
+                  option={EMPLOYEE}
+                  initialValue={formData.HeadUnder}
                   handleInputChange={handleChange}
-                  usePortal={false}
+                  className="!h-[38px] !text-[12.5px] !rounded-[10px] !border-[#E2E8F0] dark:!border-[#1F2937] !bg-white dark:!bg-[#0E1524] !text-[#1E293B] dark:!text-[#E7ECF3] shadow-none"
                 />
               </div>
 

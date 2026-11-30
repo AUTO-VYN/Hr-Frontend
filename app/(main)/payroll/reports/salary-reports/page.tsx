@@ -10,6 +10,7 @@ import Einput from "@/components/atoms/Einput";
 import Eselect from "@/components/atoms/Eselect";
 import HashloaderComponent from "@/components/Templates/hashloader";
 import FilterScope from "@/components/atoms/FilterScope";
+import SalaryPDFDownloader from "./SalaryPDFDownloader";
 
 type Option = {
   value: string;
@@ -372,12 +373,14 @@ function DownloadRow({
   title,
   excel,
   pdf,
+  pdfComponent,
   onExcel,
   onPdf,
 }: {
   title: string;
   excel?: boolean;
   pdf?: boolean;
+  pdfComponent?: React.ReactNode;
   onExcel?: () => void;
   onPdf?: () => void;
 }) {
@@ -399,7 +402,9 @@ function DownloadRow({
           </button>
         )}
 
-        {pdf && (
+        {pdfComponent ? (
+          pdfComponent
+        ) : pdf ? (
           <button
             type="button"
             onClick={onPdf}
@@ -408,7 +413,7 @@ function DownloadRow({
             <Download size={13} />
             PDF
           </button>
-        )}
+        ) : null}
       </div>
     </div>
   );
@@ -843,10 +848,7 @@ export default function SalaryReportsPage() {
     window.URL.revokeObjectURL(url);
   };
 
-  const handleDownload = async (
-    reportType: "salary" | "status" | "old" | "ytd",
-    format: "Excel" | "PDF",
-  ) => {
+  const validateDateRange = () => {
     if (!dateFrom || !dateTo) {
       Swal.fire({
         icon: "warning",
@@ -854,7 +856,7 @@ export default function SalaryReportsPage() {
         text: "Please select both Date From and Date To.",
       });
 
-      return;
+      return false;
     }
 
     if (new Date(dateFrom) > new Date(dateTo)) {
@@ -864,6 +866,17 @@ export default function SalaryReportsPage() {
         text: "Date From cannot be greater than Date To.",
       });
 
+      return false;
+    }
+
+    return true;
+  };
+
+  const handleDownload = async (
+    reportType: "salary" | "status" | "old" | "ytd",
+    format: "Excel" | "PDF",
+  ) => {
+    if (!validateDateRange()) {
       return;
     }
 
@@ -1107,9 +1120,16 @@ export default function SalaryReportsPage() {
                 <DownloadRow
                   title="Salary report"
                   excel
-                  pdf={hasPermission(REPORTS.salary.pdfPermission)}
+                  pdfComponent={
+                    hasPermission(REPORTS.salary.pdfPermission) ? (
+                      <SalaryPDFDownloader
+                        url={`${API_URL}${REPORTS.salary.endpoint}?compcode=${user?.Comp_Code}`}
+                        payload={getReportPayload("salary")}
+                        onBeforeDownload={validateDateRange}
+                      />
+                    ) : null
+                  }
                   onExcel={() => handleDownload("salary", "Excel")}
-                  onPdf={() => handleDownload("salary", "PDF")}
                 />
               )}
 
@@ -1117,9 +1137,16 @@ export default function SalaryReportsPage() {
                 <DownloadRow
                   title="Salary report with status"
                   excel
-                  pdf={hasPermission(REPORTS.status.pdfPermission)}
+                  pdfComponent={
+                    hasPermission(REPORTS.status.pdfPermission) ? (
+                      <SalaryPDFDownloader
+                        url={`${API_URL}${REPORTS.status.endpoint}?compcode=${user?.Comp_Code}`}
+                        payload={getReportPayload("status")}
+                        onBeforeDownload={validateDateRange}
+                      />
+                    ) : null
+                  }
                   onExcel={() => handleDownload("status", "Excel")}
-                  onPdf={() => handleDownload("status", "PDF")}
                 />
               )}
 
@@ -1127,9 +1154,16 @@ export default function SalaryReportsPage() {
                 <DownloadRow
                   title="Old salary report"
                   excel
-                  pdf={hasPermission(REPORTS.old.pdfPermission)}
+                  pdfComponent={
+                    hasPermission(REPORTS.old.pdfPermission) ? (
+                      <SalaryPDFDownloader
+                        url={`${API_URL}${REPORTS.old.endpoint}?compcode=${user?.Comp_Code}`}
+                        payload={getReportPayload("old")}
+                        onBeforeDownload={validateDateRange}
+                      />
+                    ) : null
+                  }
                   onExcel={() => handleDownload("old", "Excel")}
-                  onPdf={() => handleDownload("old", "PDF")}
                 />
               )}
 

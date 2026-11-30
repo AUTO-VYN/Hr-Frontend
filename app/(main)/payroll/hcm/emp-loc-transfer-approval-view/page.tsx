@@ -142,7 +142,7 @@ const formatDate = (value: any) => {
 };
 
 export default function EmpLocTranshfr() {
-  const user = useCurrentUser();
+  const user: any = useCurrentUser();
 
   const [expandedRows, setExpandedRows] = useState<(number | string)[]>([]);
   const [selectedRows, setSelectedRows] = useState<any[]>([]);
@@ -1387,64 +1387,115 @@ const result = await axios.post(
                     name:
                       statusDialogRequest.apr1_name ||
                       statusDialogRequest.APPR_1_NAME ||
-                      "Approver 1",
+                      "",
                     status: getApprovalLevel(statusDialogRequest.APPR_1_STAT),
                     remark: statusDialogRequest.APPR_1_REM,
+                    isDefined: Boolean(
+                      (statusDialogRequest.apr1_name &&
+                        statusDialogRequest.apr1_name.trim() !== "" &&
+                        statusDialogRequest.apr1_name !== "Approver 1") ||
+                      (statusDialogRequest.APPR_1_NAME &&
+                        statusDialogRequest.APPR_1_NAME.trim() !== "" &&
+                        statusDialogRequest.APPR_1_NAME !== "Approver 1") ||
+                      statusDialogRequest.APPR_1_CODE ||
+                      statusDialogRequest.apr1_code ||
+                      (statusDialogRequest.APPR_1_STAT !== null &&
+                        statusDialogRequest.APPR_1_STAT !== undefined &&
+                        String(statusDialogRequest.APPR_1_STAT).trim() !== "" &&
+                        String(statusDialogRequest.APPR_1_STAT) !== "null"),
+                    ),
                   },
                   {
                     label: "Approver 2",
                     name:
                       statusDialogRequest.apr2_name ||
                       statusDialogRequest.APPR_2_NAME ||
-                      "Approver 2",
+                      "",
                     status: getApprovalLevel(statusDialogRequest.APPR_2_STAT),
                     remark: statusDialogRequest.APPR_2_REM,
+                    isDefined: Boolean(
+                      (statusDialogRequest.apr2_name &&
+                        statusDialogRequest.apr2_name.trim() !== "" &&
+                        statusDialogRequest.apr2_name !== "Approver 2") ||
+                      (statusDialogRequest.APPR_2_NAME &&
+                        statusDialogRequest.APPR_2_NAME.trim() !== "" &&
+                        statusDialogRequest.APPR_2_NAME !== "Approver 2") ||
+                      statusDialogRequest.APPR_2_CODE ||
+                      statusDialogRequest.apr2_code ||
+                      (statusDialogRequest.APPR_2_STAT !== null &&
+                        statusDialogRequest.APPR_2_STAT !== undefined &&
+                        String(statusDialogRequest.APPR_2_STAT).trim() !== "" &&
+                        String(statusDialogRequest.APPR_2_STAT) !== "null"),
+                    ),
                   },
                   {
                     label: "Approver 3",
                     name:
                       statusDialogRequest.apr3_name ||
                       statusDialogRequest.APPR_3_NAME ||
-                      "Approver 3",
+                      "",
                     status: getApprovalLevel(statusDialogRequest.APPR_3_STAT),
                     remark: statusDialogRequest.APPR_3_REM,
+                    isDefined: Boolean(
+                      (statusDialogRequest.apr3_name &&
+                        statusDialogRequest.apr3_name.trim() !== "" &&
+                        statusDialogRequest.apr3_name !== "Approver 3") ||
+                      (statusDialogRequest.APPR_3_NAME &&
+                        statusDialogRequest.APPR_3_NAME.trim() !== "" &&
+                        statusDialogRequest.APPR_3_NAME !== "Approver 3") ||
+                      statusDialogRequest.APPR_3_CODE ||
+                      statusDialogRequest.apr3_code ||
+                      (statusDialogRequest.APPR_3_STAT !== null &&
+                        statusDialogRequest.APPR_3_STAT !== undefined &&
+                        String(statusDialogRequest.APPR_3_STAT).trim() !== "" &&
+                        String(statusDialogRequest.APPR_3_STAT) !== "null"),
+                    ),
                   },
                 ].map((level) => {
-                  const approved = level.status === "approved";
-                  const rejected = level.status === "rejected";
-                  const pending = level.status === "pending";
+                  const isDefined = level.isDefined;
+                  const approved = isDefined && level.status === "approved";
+                  const rejected = isDefined && level.status === "rejected";
+                  const pending = isDefined && level.status === "pending";
 
-                  const stateLabel = approved
-                    ? "Approved"
-                    : rejected
-                      ? "Rejected"
-                      : pending
-                        ? "Pending"
-                        : "Not reached";
+                  const stateLabel = !isDefined
+                    ? "Not defined"
+                    : approved
+                      ? "Approved"
+                      : rejected
+                        ? "Rejected"
+                        : pending
+                          ? "Pending"
+                          : "Not reached";
 
-                  const Icon = approved
-                    ? Check
-                    : rejected
-                      ? CircleX
-                      : pending
-                        ? Clock3
-                        : Minus;
+                  const Icon = !isDefined
+                    ? Minus
+                    : approved
+                      ? Check
+                      : rejected
+                        ? CircleX
+                        : pending
+                          ? Clock3
+                          : Minus;
 
-                  const tint = approved
-                    ? "#10B981"
-                    : rejected
-                      ? "#E11D48"
-                      : pending
-                        ? "#F59E0B"
-                        : "#94A3B8";
+                  const tint = !isDefined
+                    ? "#94A3B8"
+                    : approved
+                      ? "#10B981"
+                      : rejected
+                        ? "#E11D48"
+                        : pending
+                          ? "#F59E0B"
+                          : "#94A3B8";
 
-                  const tintBg = approved
-                    ? "rgba(16,185,129,0.15)"
-                    : rejected
-                      ? "rgba(225,29,72,0.15)"
-                      : pending
-                        ? "rgba(245,158,11,0.15)"
-                        : "rgba(148,163,184,0.15)";
+                  const tintBg = !isDefined
+                    ? "rgba(148,163,184,0.15)"
+                    : approved
+                      ? "rgba(16,185,129,0.15)"
+                      : rejected
+                        ? "rgba(225,29,72,0.15)"
+                        : pending
+                          ? "rgba(245,158,11,0.15)"
+                          : "rgba(148,163,184,0.15)";
 
                   return (
                     <div
@@ -1464,20 +1515,28 @@ const result = await axios.post(
                         </span>
                       </div>
 
-                      <p className="mt-2 break-words text-[12.5px] font-[550] text-[#1E293B] dark:text-[#E7ECF3]">
-                        {level.name}
-                      </p>
+                      {isDefined ? (
+                        <>
+                          <p className="mt-2 break-words text-[12.5px] font-[550] text-[#1E293B] dark:text-[#E7ECF3]">
+                            {level.name || level.label}
+                          </p>
 
-                      <p className="mt-1 break-words text-[12px] leading-relaxed text-[#64748B] dark:text-[#94A3B8]">
-                        {level.remark ||
-                          (pending
-                            ? "No remark recorded"
-                            : approved
-                              ? "Approved without a remark"
-                              : rejected
-                                ? "Rejected without a remark"
-                                : "Waiting for the previous level")}
-                      </p>
+                          <p className="mt-1 break-words text-[12px] leading-relaxed text-[#64748B] dark:text-[#94A3B8]">
+                            {level.remark ||
+                              (pending
+                                ? "No remark recorded"
+                                : approved
+                                  ? "Approved without a remark"
+                                  : rejected
+                                    ? "Rejected without a remark"
+                                    : "Waiting for the previous level")}
+                          </p>
+                        </>
+                      ) : (
+                        <p className="mt-2 break-words text-[12.5px] font-[550] text-[#94A3B8] dark:text-[#64748B]">
+                          —
+                        </p>
+                      )}
                     </div>
                   );
                 })}

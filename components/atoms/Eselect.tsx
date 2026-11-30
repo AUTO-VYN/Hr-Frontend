@@ -561,7 +561,11 @@ const Eselect = ({
           className
         )}
       >
-        <div className={cn("truncate flex items-center gap-1.5 flex-wrap min-w-0 flex-1", selectedOptions.length ? "" : "text-slate-400")}>
+        <div className={cn(
+          "flex items-center gap-1.5 flex-wrap min-w-0 flex-1 max-h-full overflow-y-auto custom-scrollbar py-0.5",
+          selectedOptions.length ? "" : "text-slate-400"
+        )}>
+
           {(isMulti || showBadges) && selectedOptions.length ? (
             <>
               {selectedOptions.map((o) => (
@@ -694,10 +698,10 @@ const Eselect = ({
                       "text-slate-700 dark:text-slate-200",
                       "hover:bg-slate-50 dark:hover:bg-blue-600 dark:hover:text-white",
                       focusedIndex === index &&
-                        "bg-slate-50 dark:bg-blue-600 dark:text-white",
+                      "bg-slate-50 dark:bg-blue-600 dark:text-white",
                       isSelected &&
-                        checkbox &&
-                        "bg-indigo-50/60 dark:bg-indigo-950/40 font-medium text-indigo-900 dark:text-indigo-200"
+                      checkbox &&
+                      "bg-indigo-50/60 dark:bg-indigo-950/40 font-medium text-indigo-900 dark:text-indigo-200"
                     )}
                   >
                     {checkbox && (

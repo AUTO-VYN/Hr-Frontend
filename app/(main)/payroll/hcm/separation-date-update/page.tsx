@@ -40,7 +40,7 @@ const inputClass =
   "!h-[38px] w-full min-w-0 !rounded-[9px] !border border-[#E2E8F0] dark:!border-[#1F2937] !bg-white dark:!bg-[#0E1524] px-2.5 py-2 !text-[12.5px] !text-[#1E293B] dark:!text-[#E7ECF3] outline-none transition placeholder:text-[#64748B]/70 dark:placeholder:text-[#94A3B8]/70 focus-visible:!border-[#4F46E5] dark:focus-visible:!border-[#8B84FF] focus-visible:!ring-0 disabled:cursor-not-allowed disabled:bg-slate-50 dark:disabled:bg-slate-800/50 !shadow-none";
 
 export default function EmpLocTranshfr() {
-  const user = useCurrentUser();
+  const user: any = useCurrentUser();
 
   const [table, setTable] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -56,7 +56,7 @@ export default function EmpLocTranshfr() {
     Location: "",
     department: "",
     Designation: "",
-    Reason: "Resignation",
+    Reason: "",
     OTP: null as any,
     CreatedBy: user?.name,
   });
@@ -72,7 +72,8 @@ export default function EmpLocTranshfr() {
 
   const formatDate = (date: any) => {
     if (!date) return "—";
-    const d = new Date(date);
+    const cleanDate = typeof date === "string" ? date.replace(/(\+00:?00|z)$/i, "") : date;
+    const d = new Date(cleanDate);
     if (isNaN(d.getTime())) return String(date);
     return d.toLocaleDateString("en-GB", {
       day: "2-digit",
@@ -83,7 +84,8 @@ export default function EmpLocTranshfr() {
 
   const formatDateTime = (date: any) => {
     if (!date) return "—";
-    const d = new Date(date);
+    const cleanDate = typeof date === "string" ? date.replace(/(\+00:?00|z)$/i, "") : date;
+    const d = new Date(cleanDate);
     if (isNaN(d.getTime())) return String(date);
     const dateStr = d.toLocaleDateString("en-GB", {
       day: "2-digit",
@@ -534,17 +536,28 @@ export default function EmpLocTranshfr() {
     console.log(rowData, "rowData");
   };
 
+  const tableData = useMemo(() => {
+    return (table || []).map((item, index) => ({
+      ...item,
+      sr_no: index + 1,
+    }));
+  }, [table]);
+
   const columns = useMemo(
     () => [
       {
         Header: "SR NO",
+        accessor: "sr_no",
         id: "sr_no",
-        Cell: ({ row }: any) => (
+        getExcelValue: ({ value, item, row }: any) =>
+          value ?? item?.sr_no ?? (row?.index != null ? row.index + 1 : 1),
+        Cell: ({ value, row }: any) => (
           <span className="text-slate-600 dark:text-slate-400 font-medium text-[12.5px]">
-            {row.index + 1}
+            {value ?? (row?.index != null ? row.index + 1 : "—")}
           </span>
         ),
       },
+
       {
         Header: "EMP CODE",
         accessor: (row: any) => row.EmpCode || row.EMPCODE || "—",
@@ -660,8 +673,8 @@ export default function EmpLocTranshfr() {
                   className={cn(
                     inputClass,
                     isSubmitted &&
-                      !Formdata?.EmpCode &&
-                      "!border-[rgba(225,29,72,0.45)]"
+                    !Formdata?.EmpCode &&
+                    "!border-[rgba(225,29,72,0.45)]"
                   )}
                 />
               </div>
@@ -684,7 +697,7 @@ export default function EmpLocTranshfr() {
                 name="EmpName"
                 type="text"
                 value={Formdata?.EmpName}
-                placeholder="Loads after fetch"
+                placeholder="Fetch employee name"
                 handleInputChange={handleInputChange}
                 readOnly
                 className={inputClass}
@@ -753,8 +766,8 @@ export default function EmpLocTranshfr() {
                 className={cn(
                   inputClass,
                   isSubmitted &&
-                    !Formdata?.Laft_Date &&
-                    "!border-[rgba(225,29,72,0.45)]"
+                  !Formdata?.Laft_Date &&
+                  "!border-[rgba(225,29,72,0.45)]"
                 )}
               />
             </div>
@@ -767,7 +780,7 @@ export default function EmpLocTranshfr() {
                 name="Reason"
                 type="text"
                 value={Formdata?.Reason}
-                placeholder="Resignation"
+                placeholder="Enter reason"
                 handleInputChange={handleInputChange}
                 disabled={falg}
                 className={inputClass}
@@ -885,25 +898,15 @@ export default function EmpLocTranshfr() {
               </span>
             </div>
 
-            <AButton
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={exportTableData}
-              disabled={!table?.length}
-              icon={<FileSpreadsheet className="h-4 w-4" />}
-              className="!h-[34px] px-3.5 !rounded-[8px] text-[12px] font-medium"
-            >
-              Export
-            </AButton>
+
           </div>
 
           <div className="w-full overflow-x-auto">
             <ServiceTablePagination
               columns={columns}
-              data={table}
+              data={tableData}
               onRowDoubleClick={handleRowDoubleClick}
-              showExcelExport={false}
+              showExcelExport={true}
               height={480}
               initialPageSize={10}
               containerClassName="w-full !rounded-none !border-0 shadow-none"

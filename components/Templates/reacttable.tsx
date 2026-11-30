@@ -20,6 +20,7 @@ import {
 
 import useExcelDownload from "@/app/hooks/excel-download";
 import Eselect from "@/components/atoms/Eselect";
+import Swal from "sweetalert2";
 
 export interface ServerPagination {
   currentPage: number; // 1-based
@@ -787,6 +788,53 @@ export default function ServiceTablePagination({
           col && col.showInExcel !== false && col.accessor !== "Delete",
       );
 
+    // ✅ Jab showPageSizeInFooter true ho (Client mode aur Server mode dono ke liye)
+    if (showPageSizeInFooter) {
+      const result = await Swal.fire({
+        title: "Export to Excel",
+        text: "Please select an export option:",
+        icon: "question",
+        showConfirmButton: true,
+        confirmButtonText: "Export All",
+        confirmButtonColor: "#4F46E5",
+        showDenyButton: true,
+        denyButtonText: "Export Current",
+        denyButtonColor: "#0284C7",
+        showCancelButton: true,
+        cancelButtonText: "Cancel",
+        cancelButtonColor: "#64748B",
+      });
+
+      if (result.isConfirmed) {
+        // ✅ Export All
+        if (serverMode && onExportAll) {
+          try {
+            const fullData = await onExportAll();
+            if (fullData && Array.isArray(fullData) && fullData.length > 0) {
+              handleExcelDownload(downloadCols, fullData);
+              return;
+            }
+          } catch (err) {
+            console.error("Export all data failed, fallback to table data:", err);
+          }
+        }
+
+        const exportData = (allRows && allRows.length > 0 ? allRows : data || []).map(
+          (r: any) => r.original || r,
+        );
+        handleExcelDownload(downloadCols, exportData);
+        return;
+      } else if (result.isDenied) {
+        // ✅ Export Current (sirf current page data)
+        const exportData = rowsToRender.map((r: any) => r.original);
+        handleExcelDownload(downloadCols, exportData);
+        return;
+      } else {
+        // ✅ Cancel ya dismiss hone par kuch download nahi hoga
+        return;
+      }
+    }
+
     // ✅ Sirf All mode me hone par sara data export hoga
     if (allMode && onExportAll) {
       try {
@@ -841,18 +889,16 @@ export default function ServiceTablePagination({
         onSearchChange ||
         showExcelExport ||
         Boolean(resetfilters || resetFilters)) && (
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between px-4 sm:px-5 py-3 border-b border-slate-200 dark:border-slate-800 gap-2.5 bg-slate-50/50 dark:bg-slate-900/50">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between px-3.5 sm:px-5 py-3 border-b border-slate-200 dark:border-slate-800 gap-2.5 bg-slate-50/50 dark:bg-slate-900/50">
             {title ? (
               <div className="font-bold text-base text-slate-800 dark:text-slate-200 uppercase tracking-wide">
                 {title}
               </div>
-            ) : (
-              <div />
-            )}
+            ) : null}
 
-            <div className="ml-auto flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">
+            <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2 sm:gap-2.5 w-full sm:w-auto sm:ml-auto">
               {(showTopSearch || searchValue !== undefined || onSearchChange) && (
-                <div className="relative w-full sm:w-72 md:w-80">
+                <div className="relative w-full sm:w-72 md:w-80 min-w-0">
                   <input
                     type="text"
                     placeholder={searchPlaceholder || "Search by name or code..."}
@@ -866,10 +912,10 @@ export default function ServiceTablePagination({
                         setGlobalFilter(e.target.value);
                       }
                     }}
-                    className="w-full h-10 pl-10 pr-3.5 text-[14px] font-medium border border-slate-300 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#4338CA] dark:focus:ring-[#6366F1] shadow-2xs"
+                    className="w-full min-w-0 h-9 sm:h-10 pl-9 sm:pl-10 pr-3.5 text-xs sm:text-[14px] font-medium border border-slate-300 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#4338CA] dark:focus:ring-[#6366F1] shadow-2xs"
                   />
                   <svg
-                    className="absolute left-3.5 top-3 w-4 h-4 text-slate-400 pointer-events-none"
+                    className="absolute left-3 top-2.5 sm:top-3 w-4 h-4 text-slate-400 pointer-events-none"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -884,34 +930,38 @@ export default function ServiceTablePagination({
                 </div>
               )}
 
-              {Boolean(resetfilters || resetFilters) && (
-                <button
-                  type="button"
-                  onClick={handleResetAllFilters}
-                  className="h-9 px-3.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-semibold
-                           hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed
-                           dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800
-                           inline-flex items-center gap-2 shrink-0 shadow-2xs cursor-pointer"
-                >
-                  <RotateCcw className="h-4 w-4 text-slate-500 dark:text-slate-400" />
-                  <span>Reset Filter</span>
-                </button>
-              )}
+              {(Boolean(resetfilters || resetFilters) || showExcelExport) && (
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+                  {Boolean(resetfilters || resetFilters) && (
+                    <button
+                      type="button"
+                      onClick={handleResetAllFilters}
+                      className="w-full sm:w-auto justify-center h-9 px-3 sm:px-3.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs sm:text-sm font-semibold
+                               hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed
+                               dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800
+                               inline-flex items-center gap-1.5 sm:gap-2 shrink-0 shadow-2xs cursor-pointer whitespace-nowrap"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-slate-500 dark:text-slate-400" />
+                      <span>Reset Filter</span>
+                    </button>
+                  )}
 
-              {showExcelExport ? (
-                <button
-                  type="button"
-                  onClick={handleExport}
-                  disabled={isExcelLoading}
-                  className="h-9 px-3.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-semibold
-                           hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed
-                           dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800
-                           inline-flex items-center gap-2 shrink-0 shadow-2xs"
-                >
-                  <Download className="h-4 w-4" />
-                  {isExcelLoading ? "Exporting..." : "Export to Excel"}
-                </button>
-              ) : null}
+                  {showExcelExport ? (
+                    <button
+                      type="button"
+                      onClick={handleExport}
+                      disabled={isExcelLoading}
+                      className="w-full sm:w-auto justify-center h-9 px-3 sm:px-3.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs sm:text-sm font-semibold
+                               hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed
+                               dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800
+                               inline-flex items-center gap-1.5 sm:gap-2 shrink-0 shadow-2xs cursor-pointer whitespace-nowrap"
+                    >
+                      <Download className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                      <span>{isExcelLoading ? "Exporting..." : "Export to Excel"}</span>
+                    </button>
+                  ) : null}
+                </div>
+              )}
             </div>
           </div>
         )}
