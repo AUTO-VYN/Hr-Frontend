@@ -7,10 +7,13 @@ function extractTextFromHtml(json) {
   if (typeof json === 'string') {
     return json; // Base case: if json is a string, return it
   }
+  if (typeof json === 'number') {
+    return String(json);
+  }
 
   if (typeof json === 'object' && json !== null) {
     // Check if json has a "children" property
-    if (json.props && json.props.children) {
+    if (json.props && json.props.children !== undefined && json.props.children !== null) {
       if (typeof json.props.children === 'string' || typeof json.props.children === 'number') {
         return String(json.props.children);
       }
@@ -47,7 +50,7 @@ const useExcelDownload = () => {
       worksheet.columns = headers;
 
       // Loop through the filtered data and add rows to the worksheet
-      filteredData.forEach(item => {
+      filteredData.forEach((item, index) => {
         const rowData = {};
         columns.forEach(col => {
           const { accessor, Cell } = col;
@@ -55,7 +58,7 @@ const useExcelDownload = () => {
 
           if (typeof col.getExcelValue === "function") {
             try {
-              value1 = col.getExcelValue({ row: { original: item }, item, value: item[accessor] });
+              value1 = col.getExcelValue({ row: { original: item, index }, item, value: item[accessor], index });
             } catch (err) {
               console.error("Error in getExcelValue:", err);
             }
@@ -65,9 +68,9 @@ const useExcelDownload = () => {
           } else {
             try {
               if (typeof accessor === "function") {
-                value1 = Cell({ value: accessor(item), row: { original: item } });
+                value1 = Cell({ value: accessor(item), row: { original: item, index } });
               } else {
-                value1 = Cell({ value: item[accessor], row: { original: item } });
+                value1 = Cell({ value: item[accessor], row: { original: item, index } });
               }
             } catch (e) {
               if (typeof accessor === "function") {
@@ -80,7 +83,7 @@ const useExcelDownload = () => {
 
           if (value1 && typeof value1 === "object" && Array.isArray(value1.richText)) {
             rowData[accessor] = value1;
-          } else if (typeof value1 === "string") {
+          } else if (typeof value1 === "string" || typeof value1 === "number") {
             rowData[accessor] = value1;
           } else if (typeof value1 === "object" && value1 !== null) {
             rowData[accessor] = extractTextFromHtml(value1);

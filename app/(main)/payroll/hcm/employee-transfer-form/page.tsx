@@ -317,7 +317,6 @@ function EmployeeTransferContent() {
           <h4 className="text-md font-semibold text-slate-800 dark:text-slate-200">
             Look up an employee to begin
           </h4>
-          <p className="text-sm text-slate-400 mt-1">Try 1001, 1022 or 1045.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
@@ -421,7 +420,7 @@ function EmployeeTransferContent() {
                       New designation <span className="text-rose-500">*</span>
                     </label>
                     <span className="text-xs text-slate-400">
-                      was {basicInfo.Designation || "—"}
+                      WAS {basicInfo.Designation || "—"}
                     </span>
                   </div>
                   <Eselect
@@ -440,7 +439,7 @@ function EmployeeTransferContent() {
                       New department <span className="text-rose-500">*</span>
                     </label>
                     <span className="text-xs text-slate-400">
-                      was {basicInfo.Department || "—"}
+                      WAS {basicInfo.Department || "—"}
                     </span>
                   </div>
                   <Eselect
@@ -459,7 +458,7 @@ function EmployeeTransferContent() {
                       New location
                     </label>
                     <span className="text-xs text-slate-400">
-                      was {basicInfo.Location || "—"}
+                      WAS {basicInfo.Location || "—"}
                     </span>
                   </div>
                   <Einput
@@ -481,7 +480,7 @@ function EmployeeTransferContent() {
                       New section
                     </label>
                     <span className="text-xs text-slate-400">
-                      was {basicInfo.Section || "—"}
+                      WAS {basicInfo.Section || "—"}
                     </span>
                   </div>
                   <Einput

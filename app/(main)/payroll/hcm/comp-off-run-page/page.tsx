@@ -10,6 +10,12 @@ import Eselect from "@/components/atoms/Eselect";
 import AButton from "@/components/atoms/Button";
 import ServiceTablePagination from "@/components/Templates/reacttable";
 import HashloaderComponent from "@/components/Templates/hashloader";
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+} from "@/components/ui/dialog";
 
 export default function CompOffGenerationPage() {
     const user = useCurrentUser();
@@ -24,6 +30,7 @@ export default function CompOffGenerationPage() {
     const [previewData, setPreviewData] = useState<any>(null);
     const [selectedEmpCodes, setSelectedEmpCodes] = useState<string[]>([]);
     const [selectedRows, setSelectedRows] = useState<any[]>([]);
+    const [selectedDatesEmp, setSelectedDatesEmp] = useState<any | null>(null);
     const isJustPreviewedRef = React.useRef(false);
 
     function showSideAlert(message: string, type: "success" | "error" | "warning") {
@@ -277,12 +284,8 @@ export default function CompOffGenerationPage() {
             accessor: "locationLabel",
         },
         {
-            Header: "Full Hr",
-            accessor: "fullHr",
-        },
-        {
-            Header: "Half Hr",
-            accessor: "halfHr",
+            Header: "Total Comp-Off",
+            accessor: "totalCO",
         },
     ], []);
 
@@ -329,6 +332,14 @@ export default function CompOffGenerationPage() {
                 (e.dates
                     ? e.dates.filter((d: any) => Number(d.coValue) === 0.5).length
                     : 0);
+            const totalCO =
+                e.totalCO ??
+                (e.dates
+                    ? e.dates.reduce(
+                          (sum: number, d: any) => sum + Number(d.coValue || 0),
+                          0
+                      )
+                    : fullHr + halfHr * 0.5);
 
             return {
                 id: e.empCode,
@@ -337,15 +348,16 @@ export default function CompOffGenerationPage() {
                     locObj?.label || (e.location ? `Branch - ${e.location}` : "-"),
                 fullHr,
                 halfHr,
+                totalCO,
             };
         });
     }, [previewData?.employees, locationData]);
 
-    // Columns definition for ServiceTablePagination with medium font size
+    // Columns definition matching Old UI columns
     const columns = useMemo(
         () => [
             {
-                Header: "EMP CODE",
+                Header: "Emp Code",
                 accessor: "empCode",
                 Cell: ({ value }: any) => (
                     <span className="font-semibold text-slate-800 dark:text-slate-100 text-md">
@@ -354,7 +366,7 @@ export default function CompOffGenerationPage() {
                 ),
             },
             {
-                Header: "EMPLOYEE",
+                Header: "Employee Name",
                 accessor: "empName",
                 Cell: ({ value }: any) => (
                     <span className="text-slate-700 dark:text-slate-300 text-md font-medium">
@@ -363,7 +375,7 @@ export default function CompOffGenerationPage() {
                 ),
             },
             {
-                Header: "BRANCH",
+                Header: "Location",
                 accessor: "locationLabel",
                 Cell: ({ value }: any) => (
                     <span className="text-slate-500 dark:text-slate-400 text-md font-medium">
@@ -372,22 +384,30 @@ export default function CompOffGenerationPage() {
                 ),
             },
             {
-                Header: "FULL HR",
-                accessor: "fullHr",
+                Header: "Total Comp-Off",
+                accessor: "totalCO",
                 Cell: ({ value }: any) => (
-                    <span className="text-slate-700 dark:text-slate-300 text-md font-medium">
+                    <span className="inline-flex min-w-8 justify-center px-2 py-1 rounded-md text-md font-semibold text-[#15803D] bg-[#F0FDF4] dark:text-[#86EFAC] dark:bg-[#052E16]">
                         {value}
                     </span>
                 ),
             },
             {
-                Header: "HALF HR",
-                accessor: "halfHr",
-                Cell: ({ value }: any) => (
-                    <span className="text-slate-700 dark:text-slate-300 text-md font-medium">
-                        {value}
-                    </span>
-                ),
+                Header: "Dates",
+                accessor: "dates",
+                Cell: ({ row }: any) => {
+                    const dates = row.original?.dates || [];
+                    return (
+                        <button
+                            type="button"
+                            onClick={() => setSelectedDatesEmp(row.original)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-md font-medium text-[#2563EB] bg-[#EFF6FF] hover:bg-[#DBEAFE] dark:text-[#60A5FA] dark:bg-[#172554] dark:hover:bg-[#1E3A8A] transition-all cursor-pointer"
+                        >
+                            {dates.length} days
+                            <span className="text-[10px]">▼</span>
+                        </button>
+                    );
+                },
             },
         ],
         []
@@ -610,6 +630,62 @@ export default function CompOffGenerationPage() {
                     )}
                 </div>
             </div>
+
+            {/* Comp-Off Dates Detail Modal */}
+            <Dialog
+                open={!!selectedDatesEmp}
+                onOpenChange={(open) => !open && setSelectedDatesEmp(null)}
+            >
+                <DialogContent
+                    onOpenAutoFocus={(e) => e.preventDefault()}
+                    className="max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 rounded-xl !shadow-none shadow-none"
+                >
+                    <DialogHeader>
+                        <DialogTitle className="text-base font-semibold text-slate-900 dark:text-white flex flex-col gap-0.5">
+                            <span>Comp-Off Dates</span>
+                            <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
+                                {selectedDatesEmp?.empCode} - {selectedDatesEmp?.empName}
+                            </span>
+                        </DialogTitle>
+                    </DialogHeader>
+                    <div className="mt-3 max-h-72 overflow-y-auto rounded-lg border border-slate-200 dark:border-slate-800">
+                        <table className="w-full text-xs border-collapse">
+                            <thead>
+                                <tr className="bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800">
+                                    <th className="px-3 py-2 text-left font-semibold">Date</th>
+                                    <th className="px-3 py-2 text-center font-semibold">Hrs Worked</th>
+                                    <th className="px-3 py-2 text-center font-semibold">CO Value</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                                {selectedDatesEmp?.dates && selectedDatesEmp.dates.length > 0 ? (
+                                    selectedDatesEmp.dates.map((d: any, idx: number) => (
+                                        <tr
+                                            key={idx}
+                                            className="text-slate-700 dark:text-slate-300 hover:bg-slate-50/50 dark:hover:bg-slate-800/40"
+                                        >
+                                            <td className="px-3 py-2">{d.date}</td>
+                                            <td className="px-3 py-2 text-center">{d.hoursWorked}</td>
+                                            <td className="px-3 py-2 text-center font-medium text-emerald-600 dark:text-emerald-400">
+                                                {d.coValue}
+                                            </td>
+                                        </tr>
+                                    ))
+                                ) : (
+                                    <tr>
+                                        <td
+                                            colSpan={3}
+                                            className="px-3 py-4 text-center text-slate-400"
+                                        >
+                                            No dates found
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                </DialogContent>
+            </Dialog>
 
             {/* Global Hashloader */}
             <HashloaderComponent isLoading={isLoading} />

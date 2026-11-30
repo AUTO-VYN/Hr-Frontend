@@ -20,23 +20,25 @@ const OrgChart = ({ data }) => {
     if (chartsData.length > 0 && !chartsRendered) {
       chartsData.forEach((graph, index) => {
         const data = { ...graph };
-        const options = {
+        const options: any = {
           contentKey: "data",
-          width: 1400,
-          height: 600,
-          nodeWidth: 80,
-          nodeHeight: 100,
+          width: "100%",
+          height: 550,
+          nodeWidth: 140,
+          nodeHeight: 90,
           fontColor: "#fff",
           borderColor: "#333",
           childrenSpacing: 50,
-          siblingSpacing: 20,
+          siblingSpacing: 25,
           direction: "top",
           enableExpandCollapse: true,
-          nodeTemplate: (content) =>
-            `<div style='display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; width: 100%; '>
-              <img style='width: 40px; height: 40px; border-radius: 50%;' src='${content.imageURL}' alt='' />
-              <div style="text-align: center; font-weight: 900; font-family: Arial; font-size: 7px; width: 100%;">${content.name}</div>
-              <div style="text-align: center; font-weight: 900; font-family: Arial; font-size: 10px; width: 100%; font-color:black;">${content.designation}</div>
+          enableZoomPan: true,
+          maxZoomNodeSpan: 20,
+          nodeTemplate: (content: any) =>
+            `<div style='display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; width: 100%; padding: 6px; box-sizing: border-box;'>
+              <img style='width: 34px; height: 34px; border-radius: 50%; object-fit: cover; margin-bottom: 3px;' src='${content.imageURL}' alt='' />
+              <div style="text-align: center; font-weight: 700; font-family: Arial, sans-serif; font-size: 10px; width: 100%; color: #1E293B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${content.name}</div>
+              <div style="text-align: center; font-weight: 600; font-family: Arial, sans-serif; font-size: 9px; width: 100%; color: #64748B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${content.designation}</div>
             </div>`,
           canvasStyle: "background:transparent",
           enableToolbar: true,
@@ -45,6 +47,21 @@ const OrgChart = ({ data }) => {
         if (treeContainer) {
           const tree = new ApexTree(treeContainer, options);
           tree.render(data);
+
+          // Prevent excessive auto-zoom on small trees; keep actual 1:1 scale
+          const svgEl = treeContainer.querySelector("svg");
+          if (svgEl) {
+            const vb = svgEl.viewBox?.baseVal;
+            const containerWidth = treeContainer.clientWidth || 1000;
+            const containerHeight = treeContainer.clientHeight || 550;
+            if (vb && vb.width > 0 && vb.width < containerWidth) {
+              const diffX = containerWidth - vb.width;
+              const newX = vb.x - diffX / 2;
+              const newW = containerWidth;
+              const newH = Math.max(containerHeight, vb.height);
+              svgEl.setAttribute("viewBox", `${newX} ${vb.y} ${newW} ${newH}`);
+            }
+          }
         } else {
           console.error(`Tree container ${index + 1} not found.`);
         }
@@ -54,7 +71,7 @@ const OrgChart = ({ data }) => {
   }, [chartsData, chartsRendered]);
 
   return (
-    <div className="grid grid-cols-1  gap-4 max-w-1/2 overflow-hidden">
+    <div className="w-full overflow-hidden">
       {chartsData.length && (<>
         {chartsData.map((_, index) => (
           <div

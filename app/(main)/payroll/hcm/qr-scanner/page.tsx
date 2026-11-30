@@ -160,15 +160,25 @@ function QRScannerContent() {
     if (!qrCodeRef.current) return;
     const canvas = qrCodeRef.current.querySelector<HTMLCanvasElement>("canvas");
     if (canvas) {
-      const url = canvas.toDataURL("image/png");
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `Employee_QR_${user?.Comp_Code || "Transfer"}_${Date.now()}.png`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      showSideAlert("QR Code Downloaded Successfully!", "success");
-      return;
+      // Create offscreen canvas with solid white background to guarantee 100% white background in PNG export
+      const exportCanvas = document.createElement("canvas");
+      exportCanvas.width = canvas.width;
+      exportCanvas.height = canvas.height;
+      const ctx = exportCanvas.getContext("2d");
+      if (ctx) {
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+        ctx.drawImage(canvas, 0, 0);
+        const url = exportCanvas.toDataURL("image/png");
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `Employee_QR_${user?.Comp_Code || "Transfer"}_${Date.now()}.png`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showSideAlert("QR Code Downloaded Successfully!", "success");
+        return;
+      }
     }
     const imgElement = qrCodeRef.current.querySelector<HTMLImageElement>("img");
     if (imgElement?.src) {
@@ -364,6 +374,8 @@ function QRScannerContent() {
                   size={220}
                   bordered={false}
                   errorLevel="M"
+                  bgColor="#FFFFFF"
+                  color="#000000"
                 />
               </div>
               <p className="mt-5 text-sm font-semibold text-slate-800 dark:text-white">

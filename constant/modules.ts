@@ -370,6 +370,8 @@ export const PAYROLL_MODULES: ModuleGroup[] = [
         name: "Month Wise Employee Salary",
         slug: "month-wise-employee-salary",
       },
+      {name:"Employe salary run",slug:'employee-salary-run'},
+      
     ],
   },
   {

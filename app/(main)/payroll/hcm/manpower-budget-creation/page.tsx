@@ -25,7 +25,7 @@ const cardClass =
   "bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1F2937] rounded-[12px] shadow-[0_1px_2px_rgba(15,23,42,0.04),0_10px_26px_-14px_rgba(15,23,42,0.14)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.4),0_10px_26px_-14px_rgba(0,0,0,0.6)]";
 
 export default function ManpowerBudgetCreationPage() {
-  const user = useCurrentUser();
+  const user: any = useCurrentUser();
   const { toast, hideToast } = useToast();
 
   const [selectedOption, setSelectedOption] = useState<"branch" | "department">("branch");
@@ -409,7 +409,7 @@ export default function ManpowerBudgetCreationPage() {
             Manpower budget creation
           </h1>
           <p className="mt-[5px] mb-0 text-[12.5px] text-[#64748B] dark:text-[#94A3B8]">
-            Set approved positions and salary budget per unit. Rows already filled are marked; the totals update as you type.
+            Set approved positions and salary budget per {selectedOption === "branch" ? "branch" : "department"}. Rows already filled are marked; the totals update as you type.
           </p>
         </div>
 
@@ -444,9 +444,9 @@ export default function ManpowerBudgetCreationPage() {
       {/* 2. STAT CARDS ROW (Using StatCard from card.tsx) */}
       {/* ────────────────────────────────────────────────────────────────────────── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[14px] mb-[14px]">
-        {/* Stat 1: UNITS */}
+        {/* Stat 1: BRANCHES / DEPARTMENTS */}
         <StatCard
-          title="UNITS"
+          title={selectedOption === "branch" ? "BRANCHES" : "DEPARTMENTS"}
           count={
             (
               <div className="flex flex-col text-left">
@@ -476,7 +476,7 @@ export default function ManpowerBudgetCreationPage() {
                   {totalPositions.toLocaleString("en-IN")}
                 </span>
                 <span className="text-[11.5px] font-normal text-[#64748B] dark:text-[#94A3B8] mt-[3px] tracking-normal leading-normal">
-                  across all units
+                  across all {selectedOption === "branch" ? "branches" : "departments"}
                 </span>
               </div>
             ) as any
@@ -498,7 +498,7 @@ export default function ManpowerBudgetCreationPage() {
                   {formattedSalaryBudget}
                 </span>
                 <span className="text-[11.5px] font-normal text-[#64748B] dark:text-[#94A3B8] mt-[3px] tracking-normal leading-normal">
-                  annual, all units
+                  annual, all {selectedOption === "branch" ? "branches" : "departments"}
                 </span>
               </div>
             ) as any
@@ -587,7 +587,7 @@ export default function ManpowerBudgetCreationPage() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 px-[18px] py-[12px] border-t border-[#E2E8F0] dark:border-[#1F2937] bg-[#F8FAFC] dark:bg-[#0E1524] text-[12px] text-[#64748B] dark:text-[#94A3B8]">
           <div className="flex items-center gap-[7px]">
             <Info className="w-4 h-4 text-slate-400 shrink-0" />
-            <span>Salary budget is the annual cost for that unit, in rupees.</span>
+            <span>Salary budget is the annual cost for that {selectedOption === "branch" ? "branch" : "department"}, in rupees.</span>
           </div>
           <div className="tabular-nums">
             Average cost per head{" "}
@@ -603,7 +603,7 @@ export default function ManpowerBudgetCreationPage() {
       {/* ────────────────────────────────────────────────────────────────────────── */}
       <div className="fixed bottom-0 left-0 sm:left-[var(--sidebar-width,68px)] right-0 z-40 bg-white dark:bg-[#111827] border-t border-[#E2E8F0] dark:border-[#1F2937] px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-3.5 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] transition-[left] duration-150 ease-in-out">
         <span className="text-[12.5px] text-[#64748B] dark:text-[#94A3B8]">
-          FY 2026-27 · {selectedOption === "branch" ? "branch wise" : "department wise"} · {budgetedUnits} of {totalUnits} units budgeted
+          FY 2026-27 · {selectedOption === "branch" ? "branch wise" : "department wise"} · {budgetedUnits} of {totalUnits} {selectedOption === "branch" ? "branches" : "departments"} budgeted
         </span>
         <div className="flex items-center gap-2.5">
           <AButton
