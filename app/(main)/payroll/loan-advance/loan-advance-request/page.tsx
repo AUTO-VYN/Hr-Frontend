@@ -1,13 +1,15 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import { Download, RotateCcw } from "lucide-react";
 import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
+import Swal from "sweetalert2";
 
 import { useCurrentUser } from "@/app/hooks/use-current-user";
 import { useToast } from "@/app/hooks/useToast";
+import Toast from "@/components/ui/Toast";
 import AButton from "@/components/atoms/Button";
 import Eselect from "@/components/atoms/Eselect";
 import Einput from "@/components/atoms/Einput";
@@ -47,7 +49,11 @@ interface LoanData {
 
 export default function LoanAdvanceRequestPage() {
   const user = useCurrentUser();
-  const { toast } = useToast();
+  const userRef = useRef(user);
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
+  const { toast, hideToast } = useToast();
 
   // Basic States
   const [name, setName] = useState<"Loan" | "Advance">("Loan");
@@ -192,17 +198,18 @@ export default function LoanAdvanceRequestPage() {
   // Fetch Loan Requests History and Approver Names
   const fetchLoanRequestHistory = async () => {
     if (!data.AdvanceMst.OnBehalfEmpCode) return;
+    const activeUser = userRef.current || user;
     setIsClicked(true);
     try {
       const response = await axios.get(
-        `${process.env.NEXT_PUBLIC_URL}/AdvDeduction/LoanRequest`,
+        `${process.env.NEXT_PUBLIC_URL_LOCAL}/AdvDeduction/LoanRequest`,
         {
           headers: {
-            compcode: user?.Comp_Code,
-            name: user?.name,
+            compcode: activeUser?.Comp_Code,
+            name: activeUser?.name,
           },
           params: {
-            user_code: user?.id,
+            user_code: activeUser?.id,
             Empcode: data.AdvanceMst.OnBehalfEmpCode,
           },
         }
@@ -215,8 +222,19 @@ export default function LoanAdvanceRequestPage() {
         apr3name: response?.data?.rep3 || "",
       });
       setGross(response?.data?.gross_salary || 0);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error fetching loan request data:", error);
+      const backendMsg =
+        error?.response?.data?.message ||
+        error?.response?.data?.Message ||
+        (typeof error?.response?.data === "string" ? error.response.data : "");
+      if (backendMsg) {
+        Swal.fire({
+          icon: "error",
+          title: "Error",
+          text: backendMsg,
+        });
+      }
     } finally {
       setIsClicked(false);
     }
@@ -304,7 +322,7 @@ export default function LoanAdvanceRequestPage() {
 
     if (!amount || Number(amount) <= 0) {
       toast({
-        title: "Enter Requested Amount",
+        title: "Please fill Requested amount",
         variant: "destructive",
       });
       return;
@@ -312,7 +330,15 @@ export default function LoanAdvanceRequestPage() {
 
     if (!months || Number(months) <= 0) {
       toast({
-        title: "Enter Tenure Month or It cannot be 0",
+        title: "Please fill Tenure (months)",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!repaymentStartDate) {
+      toast({
+        title: "Please fill Repayment start date",
         variant: "destructive",
       });
       return;
@@ -371,10 +397,11 @@ export default function LoanAdvanceRequestPage() {
 
   // Cancel / Delete a request
   const handleCancleButtonClick = async (UTD: any) => {
-    const branches = Array.isArray(user?.branch)
-      ? user.branch
-      : typeof user?.branch === "string"
-      ? user.branch.split(",")
+    const activeUser = userRef.current || user;
+    const branches = Array.isArray(activeUser?.branch)
+      ? activeUser.branch
+      : typeof activeUser?.branch === "string"
+      ? activeUser.branch.split(",")
       : [];
 
     if (branches.length > 1) {
@@ -387,25 +414,38 @@ export default function LoanAdvanceRequestPage() {
 
     setIsClicked(true);
     try {
-      await axios.post(
-        `${process.env.NEXT_PUBLIC_URL}/AdvDeduction/canclerequest`,
+      const response = await axios.post(
+        `${process.env.NEXT_PUBLIC_URL_LOCAL}/AdvDeduction/canclerequest`,
         { UTD },
         {
           headers: {
-            compcode: user?.Comp_Code,
-            name: user?.name,
+            compcode: activeUser?.Comp_Code,
+            name: activeUser?.name,
           },
         }
       );
-      toast({
-        title: "Request Cancelled Successfully",
-        variant: "default",
+      const successMsg =
+        response?.data?.message ||
+        response?.data?.Message ||
+        (typeof response?.data === "string" && response.data !== "done"
+          ? response.data
+          : "Request Cancelled Successfully");
+      Swal.fire({
+        icon: "success",
+        title: "Success",
+        text: successMsg,
       });
       await fetchLoanRequestHistory();
     } catch (err: any) {
-      toast({
-        title: err?.response?.data?.message || "Failed to cancel request",
-        variant: "destructive",
+      const backendMsg =
+        err?.response?.data?.message ||
+        err?.response?.data?.Message ||
+        (typeof err?.response?.data === "string" ? err.response.data : "") ||
+        "Failed to cancel request";
+      Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: backendMsg,
       });
     } finally {
       setIsClicked(false);
@@ -430,7 +470,7 @@ export default function LoanAdvanceRequestPage() {
 
     if (!data.AdvanceMst.OnBehalfEmpCode) {
       toast({
-        title: "Please select an employee",
+        title: "Please fill Employee",
         variant: "destructive",
       });
       return;
@@ -446,7 +486,7 @@ export default function LoanAdvanceRequestPage() {
 
     if (data.AdvanceMst.REQ_AMOUNT == null || Number(data.AdvanceMst.REQ_AMOUNT) <= 0) {
       toast({
-        title: "Enter Requested Amount",
+        title: "Please fill Requested amount",
         variant: "destructive",
       });
       return;
@@ -454,7 +494,15 @@ export default function LoanAdvanceRequestPage() {
 
     if (!data.AdvanceMst.TENURE_MONTH || Number(data.AdvanceMst.TENURE_MONTH) <= 0) {
       toast({
-        title: "Enter Tenure Month or It cannot be 0",
+        title: "Please fill Tenure (months)",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!data.AdvanceMst.REPAYMENT_START_DATE) {
+      toast({
+        title: "Please fill Repayment start date",
         variant: "destructive",
       });
       return;
@@ -462,7 +510,7 @@ export default function LoanAdvanceRequestPage() {
 
     if (!data.AdvanceMst.Reason || !data.AdvanceMst.Reason.trim()) {
       toast({
-        title: "Enter Reason",
+        title: "Please fill Reason",
         variant: "destructive",
       });
       return;
@@ -470,7 +518,7 @@ export default function LoanAdvanceRequestPage() {
 
     if (!data.AdvanceDtl || data.AdvanceDtl.length < 1) {
       toast({
-        title: `Click on ${name} Calculation`,
+        title: `Please click on Show ${name} Calculation`,
         variant: "destructive",
       });
       return;
@@ -490,8 +538,8 @@ export default function LoanAdvanceRequestPage() {
     setIsSaving(true);
     setIsClicked(true);
     try {
-      await axios.post(
-        `${process.env.NEXT_PUBLIC_URL}/AdvDeduction/saveadvLoanDed`,
+      const response = await axios.post(
+        `${process.env.NEXT_PUBLIC_URL_LOCAL}/AdvDeduction/saveadvLoanDed`,
         payload,
         {
           headers: {
@@ -501,9 +549,16 @@ export default function LoanAdvanceRequestPage() {
         }
       );
 
-      toast({
-        title: "Request Raised Successfully",
-        variant: "default",
+      const successMsg =
+        response?.data?.message ||
+        response?.data?.Message ||
+        (typeof response?.data === "string" && response.data !== "done"
+          ? response.data
+          : "Request Raised Successfully");
+      Swal.fire({
+        icon: "success",
+        title: "Success",
+        text: successMsg,
       });
 
       // Reset form fields
@@ -529,9 +584,15 @@ export default function LoanAdvanceRequestPage() {
       await fetchLoanRequestHistory();
     } catch (err: any) {
       console.error("Save error:", err);
-      toast({
-        title: err?.response?.data?.message || "Failed to save request",
-        variant: "destructive",
+      const backendMsg =
+        err?.response?.data?.message ||
+        err?.response?.data?.Message ||
+        (typeof err?.response?.data === "string" ? err.response.data : "") ||
+        "Failed to save request";
+      Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: backendMsg,
       });
       setTabledata([]);
     } finally {
@@ -720,7 +781,7 @@ export default function LoanAdvanceRequestPage() {
         },
       },
     ],
-    []
+    [user?.Comp_Code, user?.name, user?.branch, user?.id]
   );
 
   return (
@@ -1081,6 +1142,12 @@ export default function LoanAdvanceRequestPage() {
 
       {/* Global Loader */} 
       <HashloaderComponent isLoading={isClicked} />
+      <Toast
+        show={toast.show}
+        message={toast.message}
+        type={toast.type}
+        onClose={hideToast}
+      />
     </div>
   );
 }

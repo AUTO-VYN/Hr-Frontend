@@ -404,6 +404,7 @@ export const PAYROLL_MODULES: ModuleGroup[] = [
         slug: "employee-wise-loan-advance-view",
       },
       { name: "Detailed Report", slug: "detailed-report" },
+      {name:"Loan & advance dashboard",slug:"Loan-&-Advance-Dashboard"}
     ],
   },
   {
