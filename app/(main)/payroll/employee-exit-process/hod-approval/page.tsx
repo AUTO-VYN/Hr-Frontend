@@ -16,7 +16,7 @@ import AButton from "@/components/atoms/Button";
 import ATextArea from "@/components/atoms/textArea";
 import DocumentFileUpload from "@/components/atoms/Documentupload";
 import HashloaderComponent from "@/components/Templates/hashloader";
-import { useFormData } from "../raise-exit-for-employee/Context/FormDataContext";
+import { useFormData } from "../Context/FormDataContext";
 
 const API_URL = process.env.NEXT_PUBLIC_URL;
 
@@ -383,7 +383,7 @@ useEffect(() => {
         });
 
         router.push(
-          "/autovyn/payroll/Employee_Exit_Process/Hod_View"
+          "/payroll/employee-Exit-Process/hod-view"
         );
       } else {
         Swal.fire({
