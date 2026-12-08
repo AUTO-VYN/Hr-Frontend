@@ -1344,7 +1344,7 @@ console.table(
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-[22px] font-bold leading-tight text-[#152b4b] dark:text-white sm:text-[24px]">
+            <h1 className="text-[16px] font-bold leading-tight text-[#152b4b] dark:text-white sm:text-[18px]">
               Team Travel Expense
             </h1>
 
