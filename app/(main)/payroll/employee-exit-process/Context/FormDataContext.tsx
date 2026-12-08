@@ -1,48 +1,42 @@
-
 "use client";
 
-import React, {
-  createContext,
-  useState,
-  useContext,
-  useEffect,
-} from "react";
-
+import React, { createContext, useContext, useEffect, useState } from "react";
 import { useCurrentUser } from "@/app/hooks/use-current-user";
 
-interface FormData {
-  TRAN_ID: number | null;
-  Emp_Name: string | null;
-  Emp_Code: string | null;
-  Email: string | null;
-  Mobile_no: string | null;
-  Designation: string | null;
-  Department: string | null;
-  Address: string | null;
-  Joining_Date: string | null;
-  Left_Date: string | null;
-  Exit_Feedback: string | null;
-  Notice_Period: string | null;
-  HOD_Left_Date: string | null;
-  Emp_Reason: string | null;
-  Emp_Attachment: string | null;
-  HOD_Reason: string | null;
-  HOD_Attachment: string | null;
-  Revoked_yes: string | null;
-  Revoked_no: string | null;
-  Email_yes: string | null;
-  Email_no: string | null;
-  NOC_HOD: string | null;
-  NOC_no: string | null;
-  HR_Reason: string | null;
-  HR_Attachment: string | null;
-  Actual_Left_Date: string | null;
-  NOC_HR: string | null;
-  Status: string | null;
+export interface FormData {
+  TRAN_ID?: number | null;
+  Emp_Name?: string | null;
+  Emp_Code?: string | null;
+  Email?: string | null;
+  Mobile_no?: string | null;
+  Designation?: string | null;
+  Department?: string | null;
+  Address?: string | null;
+  Joining_Date?: string | null;
+  Left_Date?: string | null;
+  Exit_Feedback?: string | null;
+  Notice_Period?: string | null;
+  HOD_Left_Date?: string | null;
+  Emp_Reason?: string | null;
+  Emp_Attachment?: string | null;
+  HOD_Reason?: string | null;
+  HOD_Attachment?: string | null;
+  Revoked_yes?: string | null;
+  Revoked_no?: string | null;
+  Email_yes?: string | null;
+  Email_no?: string | null;
+  NOC_HOD?: string | null;
+  NOC_no?: string | null;
+  HR_Reason?: string | null;
+  HR_Attachment?: string | null;
+  Actual_Left_Date?: string | null;
+  NOC_HR?: string | null;
+  Status?: string | number | null;
   Created_by?: string | null;
   Id?: string | null;
   LOC_CODE?: string | null;
   flag?: boolean | null;
+  [key: string]: any;
 }
 
 const initialFormData: FormData = {
@@ -80,17 +74,17 @@ const initialFormData: FormData = {
   flag: null,
 };
 
-interface FormDataContextType {
+const FormDataContext = createContext<{
   formData: FormData;
   setFormData: React.Dispatch<React.SetStateAction<FormData>>;
-}
-
-const FormDataContext = createContext<FormDataContextType>({
+}>({
   formData: initialFormData,
   setFormData: () => {},
 });
 
-export const useFormData = () => useContext(FormDataContext);
+export const useFormData = () => {
+  return useContext(FormDataContext);
+};
 
 interface FormDataProviderProps {
   children: React.ReactNode;
@@ -100,17 +94,15 @@ export const FormDataProvider: React.FC<FormDataProviderProps> = ({
   children,
 }) => {
   const [formData, setFormData] = useState<FormData>(initialFormData);
-
-  // useCurrentUser directly returns user
-  const user = useCurrentUser();
+  const user = useCurrentUser() as any;
 
   useEffect(() => {
     if (user) {
-      setFormData((prev) => ({
-        ...prev,
-        Created_by: user.name || null,
-        Id: user.id ? String(user.id) : null,
-        LOC_CODE: user.branch ? String(user.branch) : null,
+      setFormData((prevFormData) => ({
+        ...prevFormData,
+        Created_by: user?.name ?? prevFormData.Created_by ?? null,
+        Id: user?.id ?? prevFormData.Id ?? null,
+        LOC_CODE: user?.branch ?? prevFormData.LOC_CODE ?? null,
       }));
     }
   }, [user]);
