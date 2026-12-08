@@ -827,19 +827,17 @@ export default function TeamTravelExpensePage() {
               </p>
             </div>
           ) : (
-           
-<div className="p-3">
-  <DataTable
-    columns={columns}
-    data={tableData}
-    showTopSearch={true}
-    showExcelExport={true}
-    resetFilters={true}
-    showColumnFilters={true}
-    showPageSizeInFooter={true}
-  />
-</div>
-
+            <div className="p-3">
+              <DataTable
+                columns={columns}
+                data={tableData}
+                showTopSearch={true}
+                showExcelExport={true}
+                resetFilters={true}
+                showColumnFilters={true}
+                showPageSizeInFooter={true}
+              />
+            </div>
           )}
         </div>
       </div>
