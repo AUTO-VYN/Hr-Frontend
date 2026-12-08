@@ -460,6 +460,7 @@ export const PAYROLL_MODULES: ModuleGroup[] = [
       { name: "HR View", slug: "hr-view" },
       { name: "Employee Exit by HR", slug: "employee-exit-by-hr" },
       { name: "CEO View", slug: "ceo-view" },
+      { name: "Raise Exit for Employee", slug: "raise-exit-for-employee" },
       {name:'CEO Approval',slug:"ceo-approval"},
       {name:'Full and Final Settlement',slug:"FullandFinal_Settlement"},  
       {name:'Employe exit tracker',slug:"EmployeeExitTracker"},   
