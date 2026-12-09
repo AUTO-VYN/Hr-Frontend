@@ -1001,16 +1001,16 @@ export default function CeoApprovalPage() {
     <div className="w-full max-w-[1600px] mx-auto p-3 sm:p-6 space-y-4 sm:space-y-5 min-w-0 overflow-x-hidden">
       {/* Header (No sidebar, no breadcrumb navbar) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="min-w-0 flex flex-wrap items-center gap-3">
-          <div>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
               {isPending ? "CEO approval" : "CEO view"}
             </h1>
-            <p className="text-xs sm:text-md text-slate-500 dark:text-slate-400 mt-0.5">
-              Review the employee&apos;s exit trail and record the final CEO decision.
-            </p>
+            <StatusBadge status={formData?.Status} />
           </div>
-          <StatusBadge status={formData?.Status} />
+          <p className="text-xs sm:text-md text-slate-500 dark:text-slate-400 mt-0.5">
+            Review the employee&apos;s exit trail and record the final CEO decision.
+          </p>
         </div>
 
         {formData?.Emp_Code && (
@@ -1035,7 +1035,7 @@ export default function CeoApprovalPage() {
             <React.Fragment key={step.id}>
               <div className="flex items-center gap-2.5 shrink-0">
                 <div
-                  className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
+                  className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold ${
                     step.done
                       ? "bg-emerald-600 text-white"
                       : step.active
@@ -1043,10 +1043,10 @@ export default function CeoApprovalPage() {
                       : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
                   }`}
                 >
-                  {step.done ? <Check className="w-3.5 h-3.5 stroke-[3]" /> : step.id}
+                  {step.done ? <Check className="w-4 h-4 stroke-[3]" /> : step.id}
                 </div>
                 <span
-                  className={`text-xs sm:text-sm font-semibold ${
+                  className={`text-sm sm:text-base font-semibold ${
                     step.active
                       ? "text-indigo-600 dark:text-indigo-400"
                       : step.done
