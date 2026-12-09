@@ -17,7 +17,7 @@ import {
 import { useCurrentUser } from "@/app/hooks/use-current-user";
 import AButton from "@/components/atoms/Button";
 import DataTable from "@/components/Templates/reacttable";
-// import { useFormData } from "../Context/FormDataContext";
+import { useFormData } from "../Context/FormDataContext";
 
 const API_URL = process.env.NEXT_PUBLIC_URL;
 
@@ -333,7 +333,7 @@ export default function HRViewPage() {
   const router = useRouter();
   const user: any = useCurrentUser();
 
-  // const { setFormData } = useFormData();
+  const { setFormData } = useFormData();
 
   const [loading, setLoading] = useState(false);
   const [requests, setRequests] = useState<ExitRequest[]>([]);
@@ -477,9 +477,9 @@ export default function HRViewPage() {
         confirmButtonColor: "#4f46e5",
       });
 
-      // setFormData({ ...rawData, readOnly: true });
+      setFormData({ ...rawData, readOnly: true });
 
-      router.push("payroll/employee-exit-process/employee-exit-by-hr");
+      router.push("/payroll/employee-exit-process/employee-exit-by-hr");
 
       return;
     }
@@ -493,7 +493,7 @@ export default function HRViewPage() {
         confirmButtonColor: "#4f46e5",
       });
 
-      // setFormData({ ...rawData, readOnly: true });
+      setFormData({ ...rawData, readOnly: true });
 
       router.push("/payroll/employee-exit-process/employee-exit-by-hr");
 
@@ -509,7 +509,7 @@ export default function HRViewPage() {
         confirmButtonColor: "#4f46e5",
       });
 
-      // setFormData({ ...rawData, readOnly: true });
+      setFormData({ ...rawData, readOnly: true });
 
       router.push("/payroll/employee-exit-process/employee-exit-by-hr");
 
@@ -517,7 +517,7 @@ export default function HRViewPage() {
     }
 
     if (status === 2) {
-      // setFormData({ ...rawData, readOnly: false });
+      setFormData({ ...rawData, readOnly: false });
 
       router.push("/payroll/employee-exit-process/employee-exit-by-hr");
 
