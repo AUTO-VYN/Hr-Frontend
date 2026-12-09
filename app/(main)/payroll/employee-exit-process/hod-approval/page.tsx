@@ -383,7 +383,7 @@ useEffect(() => {
         });
 
         router.push(
-          "/autovyn/payroll/Employee_Exit_Process/Hod_View"
+          "/payroll/employee-Exit-Process/hod-view"
         );
       } else {
         Swal.fire({
