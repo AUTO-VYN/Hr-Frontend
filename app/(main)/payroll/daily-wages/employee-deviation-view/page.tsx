@@ -1,11 +1,11 @@
-export default function Page() {
-  return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-2 text-center">
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted">Daily Wages</p>
-      <h1 className="font-display text-xl font-bold text-fg">Employee Deviation View</h1>
-      <p className="max-w-sm text-sm text-muted">
-        This screen is a placeholder for now — the real page will be built here.
-      </p>
-    </div>
-  );
-}
+import React, { useEffect, useState } from "react";
+ import Employee_Deducation_View from"@/app/(main)/payroll/payroll/employee-deduction-view/page"
+
+export default function page() {
+
+    return (
+        <div className="w-full pb-2">
+             <Employee_Deducation_View/>
+        </div>
+    );
+};
