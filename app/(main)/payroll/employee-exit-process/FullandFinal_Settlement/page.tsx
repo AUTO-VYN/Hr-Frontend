@@ -274,8 +274,8 @@ export default function FullFinalSettlementPage() {
     try {
       const response = await axios.post(
         `${process.env.NEXT_PUBLIC_URL}/employee/masters`,
-        {},
-        { headers: { compcode: activeUser?.Comp_Code } }
+        { Comp_Code: activeUser?.Comp_Code },
+        { headers: { compcode: activeUser?.Comp_Code, name: activeUser?.name } }
       );
       const locations = response?.data?.data?.LOCATION || [];
       setAllLocations(locations);
@@ -1573,7 +1573,7 @@ export default function FullFinalSettlementPage() {
                       onClick={() =>
                         handleEmployeeCheckboxChange(emp.value, !isChecked)
                       }
-                      className={`!h-auto !py-2 !px-3 !text-xs !rounded-lg justify-start text-left truncate cursor-pointer ${
+                      className={`!h-auto !py-2 !px-3 !text-md !rounded-lg justify-start text-left truncate cursor-pointer ${
                         isChecked
                           ? "!bg-indigo-600/10 !text-indigo-700 dark:!text-indigo-300 !border-indigo-500"
                           : "!text-slate-700 dark:!text-slate-300"

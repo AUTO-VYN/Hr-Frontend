@@ -39,6 +39,7 @@ export default function EmployeeMasterBasicInfoPage() {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isGeneratingCode, setIsGeneratingCode] = useState<boolean>(false);
   const [isEditMode, setIsEditMode] = useState<boolean>(false);
+  const [editingRow, setEditingRow] = useState<any>(null);
   const [showValidationErrors, setShowValidationErrors] = useState<boolean>(false);
   const router = useRouter();
 
@@ -46,6 +47,7 @@ export default function EmployeeMasterBasicInfoPage() {
   // Form State
   const [formData, setFormData] = useState({
     EMPCODE: "",
+    SRNO:"",
     EMPFIRSTNAME: "",
     EMPLASTNAME: "",
     EMPLOYEEDESIGNATION: "",
@@ -324,24 +326,77 @@ const fetchMasters = async () => {
       REPORTING_3: "",
     });
     setIsEditMode(false);
+    setEditingRow(null);
     handleGenerateCode();
   };
 
   // Edit Employee from table
-  const handleEditEmployee = (row: any) => {
+  const handleEditEmployee = async (row: any) => {
     setShowValidationErrors(false);
+    let fullRecord: any = row;
+
+    if (row?.SRNO && user?.Comp_Code) {
+      setIsLoading(true);
+      try {
+        const response = await axios.post(
+          `${process.env.NEXT_PUBLIC_URL}/employee/mini/${row.SRNO}`,
+          {},
+          {
+            headers: {
+              compcode: user?.Comp_Code,
+              name: user?.name,
+            },
+          }
+        );
+        const resData = response?.data;
+        const fetchedEmp =
+          resData?.EmpMst ||
+          resData?.data?.EmpMst ||
+          resData?.Result?.EmpMst ||
+          resData?.Result ||
+          resData?.data ||
+          resData;
+        if (fetchedEmp && typeof fetchedEmp === "object") {
+          fullRecord = {
+            ...row,
+            ...fetchedEmp,
+            __extra: resData?.data || resData,
+          };
+        }
+      } catch (err) {
+        console.error("Error fetching full employee details:", err);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    setEditingRow(fullRecord);
     setFormData({
-      EMPCODE: row.EMPCODE || "",
-      EMPFIRSTNAME: row.EMPFIRSTNAME || "",
-      EMPLASTNAME: row.EMPLASTNAME || "",
-      EMPLOYEEDESIGNATION: row.EMPLOYEEDESIGNATION ? String(row.EMPLOYEEDESIGNATION) : "",
-      LOCATION: row.LOCATION ? String(row.LOCATION) : "",
-      EMAILID: row.EMAILID || "",
-      MOBILE_NO: row.MOBILE_NO || "",
-      MSPIN: row.MSPIN || "",
-      REPORTING_1: row.REPORTING_1 ? String(row.REPORTING_1) : "",
-      REPORTING_2: row.REPORTING_2 ? String(row.REPORTING_2) : "",
-      REPORTING_3: row.REPORTING_3 ? String(row.REPORTING_3) : "",
+      EMPCODE: fullRecord.EMPCODE || "",
+      EMPFIRSTNAME: fullRecord.EMPFIRSTNAME || "",
+      EMPLASTNAME: fullRecord.EMPLASTNAME || "",
+      EMPLOYEEDESIGNATION: fullRecord.EMPLOYEEDESIGNATION
+        ? String(fullRecord.EMPLOYEEDESIGNATION)
+        : "",
+      LOCATION: fullRecord.LOCATION ? String(fullRecord.LOCATION) : "",
+      EMAILID: fullRecord.EMAILID || fullRecord.CORPORATEMAILID || "",
+      MOBILE_NO:
+        fullRecord.MOBILE_NO || fullRecord.MOBILENO
+          ? String(fullRecord.MOBILE_NO || fullRecord.MOBILENO)
+          : "",
+      MSPIN: fullRecord.MSPIN || "",
+      REPORTING_1:
+        fullRecord.Reporting_1 || fullRecord.REPORTING_1
+          ? String(fullRecord.Reporting_1 || fullRecord.REPORTING_1)
+          : "",
+      REPORTING_2:
+        fullRecord.Reporting_2 || fullRecord.REPORTING_2
+          ? String(fullRecord.Reporting_2 || fullRecord.REPORTING_2)
+          : "",
+      REPORTING_3:
+        fullRecord.Reporting_3 || fullRecord.REPORTING_3
+          ? String(fullRecord.Reporting_3 || fullRecord.REPORTING_3)
+          : "",
     });
     setIsEditMode(true);
     setActiveTab(1);
@@ -403,6 +458,7 @@ const fetchMasters = async () => {
     setIsLoading(true);
     try {
       const defaultEmpMst = {
+        SRNO:null,
         EMPCODE: null,
         MSPIN: null,
         TITLE: "Mr.",
@@ -621,7 +677,9 @@ const fetchMasters = async () => {
 
       const fullEmpMst = {
         ...defaultEmpMst,
+        ...(isEditMode && editingRow ? editingRow : {}),
         EMPCODE: formData.EMPCODE?.trim(),
+        SRNO: (isEditMode && editingRow?.SRNO) || null,
         EMPFIRSTNAME: formData.EMPFIRSTNAME?.trim(),
         EMPLASTNAME: formData.EMPLASTNAME?.trim(),
         EMPLOYEEDESIGNATION: formData.EMPLOYEEDESIGNATION || null,
@@ -630,7 +688,7 @@ const fetchMasters = async () => {
         Loc_Code: formData.LOCATION || user?.branch || 1,
         Export_Type: 1,
         ServerId: 1,
-        TITLE: "Mr.",
+        TITLE: (isEditMode && editingRow?.TITLE) || "Mr.",
         EMAILID: formData.EMAILID || null,
         CORPORATEMAILID: formData.EMAILID || null,
         MOBILE_NO: formData.MOBILE_NO || null,
@@ -639,36 +697,40 @@ const fetchMasters = async () => {
         Reporting_1: formData.REPORTING_1 || null,
         Reporting_2: formData.REPORTING_2 || null,
         Reporting_3: formData.REPORTING_3 || null,
-        Created_by: user?.name || "admin",
-        CREATED_BY: user?.name || "admin",
-        Inserted_By: "Form",
+        Created_by: (isEditMode && editingRow?.Created_by) || user?.name || "admin",
+        CREATED_BY: (isEditMode && editingRow?.CREATED_BY) || user?.name || "admin",
+        LASTMODI_BY: isEditMode ? user?.name || "ADMIN" : null,
+        Inserted_By: (isEditMode && editingRow?.Inserted_By) || "Form",
         MOBILE_RIGHTS: 1,
         Android_ID: "",
       };
+
+      const extraData = (isEditMode && editingRow?.__extra) || {};
+      const cleanEmpMst = { ...fullEmpMst };
+      delete (cleanEmpMst as any).__extra;
 
       const fullPayload = {
         Comp_Code: user?.Comp_Code,
         Created_by: user?.name || "admin",
         SrNo: null,
-        EmpMst: fullEmpMst,
-        EmpEdu: [],
-        EmpLang: [],
-        EmpItSkill: [],
-        EmpExperience: [],
-        AssetIssue: [],
-        EmpFamily: [],
+        EmpMst: cleanEmpMst,
+        EmpEdu: extraData.EmpEdu || [],
+        EmpLang: extraData.EmpLang || [],
+        EmpItSkill: extraData.EmpItSkill || [],
+        EmpExperience: extraData.EmpExperience || [],
+        AssetIssue: extraData.AssetIssue || [],
+        EmpFamily: extraData.EmpFamily || [],
+        ImgSourseArray: extraData.ImgSourseArray || [],
+        ImgSourseArray1: extraData.ImgSourseArray1 || [],
+        imageSrc: extraData.imageSrc ?? null,
+        imageSrc1: extraData.imageSrc1 ?? null,
       };
 
-      const formDataToSend = new FormData();
-      formDataToSend.append("formData", JSON.stringify(fullPayload));
-
       if (isEditMode) {
-        formDataToSend.append("User", user?.EMPCODE || "");
-        formDataToSend.append("LASTMODI_BY", user?.name || "");
-
+        const { Comp_Code: _omitComp, ...updatePayload } = fullPayload;
         const response = await axios.post(
-          `${process.env.NEXT_PUBLIC_URL}/employee/update/${formData.EMPCODE}`,
-          formDataToSend,
+          `${process.env.NEXT_PUBLIC_URL}/employee/updatemini/${editingRow?.SRNO}`,
+          updatePayload,
           {
             headers: {
               compcode: user?.Comp_Code,
@@ -678,7 +740,7 @@ const fetchMasters = async () => {
           }
         );
 
-        if (response?.status === 200) {
+        if (response?.status === 200 || response?.status === 201) {
           Swal.fire({
             icon: "success",
             title: "Success!",
@@ -691,7 +753,7 @@ const fetchMasters = async () => {
         const bodyData = {
           Comp_Code: user?.Comp_Code,
           Created_by: user?.name || "admin",
-          SrNo: null,
+          SrNo: (isEditMode && editingRow?.SRNO) || null,
           EmpMst: fullEmpMst,
           ...fullEmpMst,
           formData: fullPayload,

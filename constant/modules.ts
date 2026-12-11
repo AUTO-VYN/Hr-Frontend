@@ -460,7 +460,6 @@ export const PAYROLL_MODULES: ModuleGroup[] = [
       { name: "HR View", slug: "hr-view" },
       { name: "Employee Exit by HR", slug: "employee-exit-by-hr" },
       { name: "CEO View", slug: "ceo-view" },
-      { name: "Raise Exit for Employee", slug: "raise-exit-for-employee" },
       {name:'CEO Approval',slug:"ceo-approval"},
       {name:'Full and Final Settlement',slug:"FullandFinal_Settlement"},  
       {name:'Employe exit tracker',slug:"EmployeeExitTracker"},   
@@ -476,6 +475,11 @@ export const PAYROLL_MODULES: ModuleGroup[] = [
       { name: "Salary Policy Setup", slug: "salary-policy-setup" },
       { name: "Attendance Policy Setup", slug: "attendance-policy-setup" },
       { name: "Payroll Setup", slug: "payroll-setup" },
+      {name:'Branch process control',slug:'branch-process-control'},
+      {name:'Month master',slug:'month-master'},
+      {name:'Mispunch leave master',slug:'mispunch-leave-mast,er'},
+      {name:'Default master',slug:'default-master'},
+      {name:'Leave generation ',slug:'leave-generation'},
     ],
   },
   {
@@ -493,7 +497,6 @@ export const PAYROLL_MODULES: ModuleGroup[] = [
         slug: "month-wise-employee-salary",
       },
       { name: "Employee Salary Run", slug: "employee-salary-run" },
-      { name: "Salary Lock", slug: "salary-lock" },
     ],
   },
 ];

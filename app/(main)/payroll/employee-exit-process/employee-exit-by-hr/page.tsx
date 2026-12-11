@@ -1062,7 +1062,7 @@ export default function EmployeeExitByHrPage() {
           });
 
           setTimeout(() => {
-            router.push("/payroll/reports/full-final-salary-payslip");
+            router.push("/payroll/employee-exit-process/FullandFinal_Settlement");
             setTimeout(() => setIsNavigating(false), 500);
           }, 100);
         } else {

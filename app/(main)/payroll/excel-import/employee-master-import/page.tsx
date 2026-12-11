@@ -31,6 +31,61 @@ function showSideAlert(message: string, type: "success" | "error" | "warning" | 
   });
 }
 
+const formatDisplayDate = (value: any) => {
+  if (value === null || value === undefined || value === "") return "";
+  const str = String(value).trim();
+  const clean = str.replace(/[\s\-_.\/\\]/g, "");
+  if (
+    clean === "01011900" ||
+    clean === "19000101" ||
+    clean === "111900" ||
+    clean === "010100" ||
+    clean === "1100" ||
+    /^0+$/.test(clean) ||
+    str === "01/01/1900" ||
+    str === "1900-01-01" ||
+    str === "01-01-1900" ||
+    str === "1/1/1900"
+  ) {
+    return "";
+  }
+  if (/^\d{2}\/\d{2}\/\d{4}$/.test(str) || /^\d{2}\/\d{2}\/\d{2}$/.test(str)) return str;
+
+  const m = str.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+  if (m) {
+    const yyyy = m[1];
+    const mm = m[2].padStart(2, "0");
+    const dd = m[3].padStart(2, "0");
+    if (Number(yyyy) <= 1900) return "";
+    return `${dd}/${mm}/${yyyy}`;
+  }
+
+  const m2 = str.match(/^(\d{1,2})[-.](\d{1,2})[-.](\d{4})/);
+  if (m2) {
+    const dd = m2[1].padStart(2, "0");
+    const mm = m2[2].padStart(2, "0");
+    const yyyy = m2[3];
+    if (Number(yyyy) <= 1900) return "";
+    return `${dd}/${mm}/${yyyy}`;
+  }
+
+  const m3 = str.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2})$/);
+  if (m3) {
+    const dd = m3[1].padStart(2, "0");
+    const mm = m3[2].padStart(2, "0");
+    const yy = m3[3];
+    return `${dd}/${mm}/${yy}`;
+  }
+
+  const d = new Date(value);
+  if (!isNaN(d.getTime())) {
+    if (d.getFullYear() <= 1900) return "";
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+  }
+  return str;
+};
+
 export default function EmployeeMasterImportPage() {
   const user: any = useCurrentUser();
 
@@ -48,7 +103,7 @@ export default function EmployeeMasterImportPage() {
   // ----------------------------------------------------------------------
   const handleDownloadSample = () => {
     try {
-      window.location.href = `${process.env.NEXT_PUBLIC_URL}/employee/importformat?compcode=${user?.Comp_Code}`;
+      window.location.href = `${process.env.NEXT_PUBLIC_URL}/DefaultMaster/importformat?compcode=${user?.Comp_Code}&flag=${1}`;
     } catch (error) {
       console.error("Error occurred while making the download request:", error);
     }
@@ -72,6 +127,8 @@ export default function EmployeeMasterImportPage() {
             "—"
           ),
       },
+      { Header: "Employee Code", accessor: "EMPCODE", minWidth: 140 },
+      { Header: "Entered Code (ignored)", accessor: "ENTERED_EMPCODE", minWidth: 180 },
       { Header: "Emp Name", accessor: "EMPFIRSTNAME", minWidth: 160 },
       { Header: "Gender", accessor: "GENDER", minWidth: 100 },
       { Header: "Employee Type", accessor: "EMPTYPE", minWidth: 140 },
@@ -84,8 +141,8 @@ export default function EmployeeMasterImportPage() {
       { Header: "Punch Code", accessor: "PAY_CODE", minWidth: 130 },
       { Header: "MSPIN", accessor: "MSPIN", minWidth: 120 },
       { Header: "Mobile", accessor: "MOBILE_NO", minWidth: 130 },
-      { Header: "DOB", accessor: "DOB", minWidth: 120 },
-      { Header: "Joining Date", accessor: "CURRENTJOINDATE", minWidth: 130 },
+      { Header: "DOB", accessor: "DOB", minWidth: 120, Cell: ({ value }: any) => formatDisplayDate(value) },
+      { Header: "Joining Date", accessor: "CURRENTJOINDATE", minWidth: 130, Cell: ({ value }: any) => formatDisplayDate(value) },
       { Header: "Aadhar", accessor: "UID_NO", minWidth: 140 },
       { Header: "PAN", accessor: "PANNO", minWidth: 130 },
       { Header: "Address", accessor: "PERMANENTADDRESS1", minWidth: 220 },
@@ -102,6 +159,13 @@ export default function EmployeeMasterImportPage() {
       { Header: "IFSC", accessor: "ifsc_code", minWidth: 130 },
       { Header: "Weekly Off", accessor: "WEEKLYOFF", minWidth: 130 },
       { Header: "Shift", accessor: "EMP_SHIFT_NAME", minWidth: 140 },
+      { Header: "Permanent City", accessor: "PCITY_NAME", minWidth: 150, Cell: ({ row }: any) => row.original.PCITY_NAME || row.original.PCITY || "" },
+      { Header: "Permanent District", accessor: "PDIST_NAME", minWidth: 160, Cell: ({ row }: any) => row.original.PDIST_NAME || row.original.PDIST || "" },
+      { Header: "Current City", accessor: "CCITY_NAME", minWidth: 140, Cell: ({ row }: any) => row.original.CCITY_NAME || row.original.CCITY || "" },
+      { Header: "Current District", accessor: "CDIST_NAME", minWidth: 150, Cell: ({ row }: any) => row.original.CDIST_NAME || row.original.CDIST || "" },
+      { Header: "Grade", accessor: "GRADE_NAME", minWidth: 130, Cell: ({ row }: any) => row.original.GRADE_NAME || row.original.GRADE || "" },
+      { Header: "Marital Status", accessor: "Marital_Status_NAME", minWidth: 150, Cell: ({ row }: any) => row.original.Marital_Status_NAME || row.original.MARITALSTATUS || row.original.Marital_Status || "" },
+      { Header: "Punch Type", accessor: "Punch_Type_NAME", minWidth: 140, Cell: ({ row }: any) => row.original.Punch_Type_NAME || row.original.Punch_Type || "" },
     ],
     []
   );
@@ -117,21 +181,36 @@ export default function EmployeeMasterImportPage() {
       return;
     }
 
+    const branchVal = user?.branch;
+    const branchParts = String(branchVal ?? "")
+      .split(",")
+      .map((b) => b.trim())
+      .filter(Boolean);
+
+    if (branchParts.length > 1 || (Array.isArray(branchVal) && branchVal.length > 1)) {
+      showSideAlert("Select only one branch", "error");
+      return;
+    }
+
     try {
       setTabledata([]);
       setisLoadingonpage(true);
 
       const formData = new FormData();
       formData.append("excel", excelfile, excelfile.name);
+      formData.append("branch", user?.branch);
+      const userCodeVal = user?.user_code || user?.User_Code || user?.id || "";
+      formData.append("user_code", userCodeVal);
 
       const response = await axios.post(
-        `${process.env.NEXT_PUBLIC_URL}/employee/excelimport`,
+        `${process.env.NEXT_PUBLIC_URL}/DefaultMaster/excelimportFinal`,
         formData,
         {
           headers: {
             "Content-Type": "multipart/form-data",
             compcode: user?.Comp_Code,
             name: user?.name,
+            user_code: userCodeVal,
           },
         }
       );
@@ -183,6 +262,8 @@ export default function EmployeeMasterImportPage() {
 
         const mapDisplayFields = (item: any) => ({
           ...item,
+          DOB: formatDisplayDate(item.DOB),
+          CURRENTJOINDATE: formatDisplayDate(item.CURRENTJOINDATE),
           PFNO: convertYN(item.PFNO),
           ESINO: convertYN(item.ESINO),
           LWFNO: convertYN(item.LWFNO),
