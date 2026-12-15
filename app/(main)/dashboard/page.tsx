@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import * as Icons from "lucide-react";
 import { X, ArrowRight } from "lucide-react";
-import { PAYROLL_MODULES, ModuleGroup } from "@/constant/modules";
+import { PAYROLL_MODULES, ModuleGroup, treeData } from "@/constant/modules";
+import { useCurrentUser } from "@/app/hooks/use-current-user";
 
 function GroupIcon({ name, className }: { name: string; className?: string }) {
   const Cmp = (Icons as any)[name] || Icons.Folder;
@@ -12,8 +13,37 @@ function GroupIcon({ name, className }: { name: string; className?: string }) {
 }
 
 export default function DashboardPage() {
+  const user = useCurrentUser() as any;
   const [active, setActive] = useState<ModuleGroup | null>(null);
-  const totalScreens = PAYROLL_MODULES.reduce((n, g) => n + g.items.length, 0);
+
+  const visibleGroups = useMemo(() => {
+    const isAdmin = user?.name?.toUpperCase() === "ADMIN";
+    const roleKeys: string[] = Array.isArray(user?.role) ? user.role : [];
+    if (isAdmin || roleKeys.length === 0) return PAYROLL_MODULES;
+
+    const allowedTitles = new Set<string>();
+    const walk = (nodes: any[], parentAllowed = false) => {
+      nodes?.forEach((n) => {
+        const selfAllowed = parentAllowed || roleKeys.includes(n.key);
+        if (selfAllowed && n.title) {
+          allowedTitles.add(
+            String(n.title).replace(/\|/g, "").trim().toLowerCase()
+          );
+        }
+        if (n.children?.length) walk(n.children, selfAllowed);
+      });
+    };
+    walk(treeData);
+
+    return PAYROLL_MODULES.map((g) => ({
+      ...g,
+      items: g.items.filter((it) =>
+        allowedTitles.has(it.name.trim().toLowerCase())
+      ),
+    })).filter((g) => g.items.length > 0);
+  }, [user?.name, user?.role]);
+
+  const totalScreens = visibleGroups.reduce((n, g) => n + g.items.length, 0);
 
   return (
     <div>
@@ -22,13 +52,13 @@ export default function DashboardPage() {
         <div>
           <h1 className="font-display text-lg font-bold text-fg">Modules</h1>
           <p className="text-sm text-muted">
-            {PAYROLL_MODULES.length} modules &middot; {totalScreens}+ screens. Open a card for the full list.
+            {visibleGroups.length} modules &middot; {totalScreens}+ screens. Open a card for the full list.
           </p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {PAYROLL_MODULES.map((group) => (
+        {visibleGroups.map((group) => (
           <div
             key={group.slug}
             className="flex flex-col rounded-2xl border border-line bg-card p-4 shadow-card"

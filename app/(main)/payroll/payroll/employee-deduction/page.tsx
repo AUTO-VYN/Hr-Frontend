@@ -590,8 +590,7 @@ export default function AddDeduction() {
       setIsSalaryLoading(true);
       setSalaryData(null);
 
-      const baseUrl =
-        process.env.NEXT_PUBLIC_URL_local || process.env.NEXT_PUBLIC_URL;
+      const baseUrl = process.env.NEXT_PUBLIC_URL;
 
       const response = await axios.post(
         `${baseUrl}/ars/getEmployeeSalaryStructure`,

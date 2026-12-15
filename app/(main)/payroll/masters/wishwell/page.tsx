@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useCurrentUser } from "@/app/hooks/use-current-user";
 import axios from "axios";
 import Swal from "sweetalert2";
@@ -393,12 +393,19 @@ export default function WishWellPage() {
     }
   };
 
+  const hasFetchedInitial = useRef<string | null>(null);
+
   // Initial load on mount and when user / date changes
   useEffect(() => {
+    if (!user?.Comp_Code) return;
+    const fetchKey = `${user.Comp_Code}_${currentDate}`;
+    if (hasFetchedInitial.current === fetchKey) return;
+    hasFetchedInitial.current = fetchKey;
+
     fetchEmployeeData(occasion, currentDate);
     fetchOccasionCounts(currentDate);
     fetchTodayStats();
-  }, [user, currentDate]);
+  }, [user?.Comp_Code, currentDate]);
 
   // When occasion changes
   const handleOccasionChange = (newOcc: string) => {
@@ -762,7 +769,7 @@ export default function WishWellPage() {
   const selectedCount = selectedRowObjects.length || selectedCodes.size;
 
   return (
-    <div className="w-full max-w-full overflow-x-hidden min-h-screen pb-24 space-y-4 font-['Inter',system-ui,sans-serif] text-[#1E293B] dark:text-[#E7ECF3]">
+    <div className="w-full max-w-full min-h-[calc(100vh-56px)] flex flex-col space-y-4 font-['Inter',system-ui,sans-serif] text-[#1E293B] dark:text-[#E7ECF3]">
       {/* 1. Header Section */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-5 mb-[18px]">
         <div>
@@ -948,10 +955,50 @@ export default function WishWellPage() {
                 setSelectedRows={handleSelectedRowsChange}
                 showExcelExport={false}
                 showTopSearch={false}
-                initialPageSize={50}
+                showPageSizeInFooter={true}
                 height="auto"
                 containerClassName="border-0 shadow-none rounded-none bg-transparent"
+
               />
+            </div>
+          )}
+
+          {/* Selection Action Bar under Table */}
+          {selectedCount > 0 && (
+            <div className="mt-6 rounded-[12px] bg-white dark:bg-[#111827] shadow-[0_1px_2px_rgba(15,23,42,0.04),0_10px_26px_-14px_rgba(15,23,42,0.14)] px-3 py-2.5 sm:px-5 sm:py-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3.5">
+              <span className="flex items-center gap-[6px] sm:gap-[9px] text-[12px] sm:text-[13px] font-[600] whitespace-nowrap text-[#1E293B] dark:text-[#E7ECF3]">
+                <span className="min-w-[22px] h-[22px] sm:min-w-[24px] sm:h-[24px] px-[6px] sm:px-[7px] rounded-[7px] bg-[#4F46E5] text-white grid place-items-center text-[11px] sm:text-[12px] font-mono">
+                  {selectedCount}
+                </span>
+                <span>selected · {channel === "whatsapp" ? "WhatsApp" : "SMS"}</span>
+              </span>
+              <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap sm:flex-nowrap ml-auto">
+                <AButton
+                  type="button"
+                  variant="outline"
+                  onClick={handleClearSelection}
+                  className="!border-[#E2E8F0] dark:!border-[#1F2937] !bg-white dark:!bg-[#111827] text-[#64748B] dark:text-[#94A3B8] !text-[11.5px] sm:!text-[12.5px] font-[550] px-[9px] sm:px-[13px] py-[6px] sm:py-[9px] !h-auto !rounded-[10px] cursor-pointer whitespace-nowrap hover:!bg-[#F1F5F9] dark:hover:!bg-[#182235] hover:text-[#1E293B] dark:hover:text-[#E7ECF3] transition-colors shadow-none"
+                >
+                  Clear
+                </AButton>
+                <AButton
+                  type="button"
+                  variant="outline"
+                  onClick={handleSchedule}
+                  className="flex items-center gap-[5px] sm:gap-[7px] !border-[#E2E8F0] dark:!border-[#1F2937] !bg-white dark:!bg-[#111827] text-[#1E293B] dark:text-[#E7ECF3] !text-[11.5px] sm:!text-[12.5px] font-[600] px-[10px] sm:px-[15px] py-[6px] sm:py-[9px] !h-auto !rounded-[10px] cursor-pointer whitespace-nowrap hover:!bg-[#F1F5F9] dark:hover:!bg-[#182235] transition-colors shadow-none"
+                  icon={<Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
+                >
+                  Schedule
+                </AButton>
+                <AButton
+                  type="button"
+                  onClick={sendMode === "auto" ? handleSendWhatsApp : () => handleManualWhatsApp()}
+                  className="flex items-center gap-[5px] sm:gap-[7px] !border-transparent !bg-[#10B981] !text-white !text-[11.5px] sm:!text-[12.5px] font-[600] px-[12px] sm:px-[17px] py-[6px] sm:py-[9px] !h-auto !rounded-[10px] cursor-pointer whitespace-nowrap hover:brightness-105 transition-all shadow-none"
+                  icon={<Send className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
+                >
+                  Send
+                </AButton>
+              </div>
             </div>
           )}
         </div>
@@ -1162,44 +1209,6 @@ export default function WishWellPage() {
         </div>
       </div>
 
-      {/* 4. Bottom Selection Floating Bar using AButton */}
-      {selectedCount > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 z-40 bg-white dark:bg-[#111827] border-t border-[#E2E8F0] dark:border-[#1F2937] shadow-[0_-12px_30px_-18px_rgba(2,6,16,0.35)] px-3 py-2.5 sm:px-6 sm:py-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3.5">
-          <span className="flex items-center gap-[6px] sm:gap-[9px] text-[12px] sm:text-[13px] font-[600] whitespace-nowrap text-[#1E293B] dark:text-[#E7ECF3]">
-            <span className="min-w-[22px] h-[22px] sm:min-w-[24px] sm:h-[24px] px-[6px] sm:px-[7px] rounded-[7px] bg-[#4F46E5] text-white grid place-items-center text-[11px] sm:text-[12px] font-mono">
-              {selectedCount}
-            </span>
-            <span>selected · {channel === "whatsapp" ? "WhatsApp" : "SMS"}</span>
-          </span>
-          <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap sm:flex-nowrap ml-auto">
-            <AButton
-              type="button"
-              variant="outline"
-              onClick={handleClearSelection}
-              className="!border-[#E2E8F0] dark:!border-[#1F2937] !bg-white dark:!bg-[#111827] text-[#64748B] dark:text-[#94A3B8] !text-[11.5px] sm:!text-[12.5px] font-[550] px-[9px] sm:px-[13px] py-[6px] sm:py-[9px] !h-auto !rounded-[10px] cursor-pointer whitespace-nowrap hover:!bg-[#F1F5F9] dark:hover:!bg-[#182235] hover:text-[#1E293B] dark:hover:text-[#E7ECF3] transition-colors shadow-none"
-            >
-              Clear
-            </AButton>
-            <AButton
-              type="button"
-              variant="outline"
-              onClick={handleSchedule}
-              className="flex items-center gap-[5px] sm:gap-[7px] !border-[#E2E8F0] dark:!border-[#1F2937] !bg-white dark:!bg-[#111827] text-[#1E293B] dark:text-[#E7ECF3] !text-[11.5px] sm:!text-[12.5px] font-[600] px-[10px] sm:px-[15px] py-[6px] sm:py-[9px] !h-auto !rounded-[10px] cursor-pointer whitespace-nowrap hover:!bg-[#F1F5F9] dark:hover:!bg-[#182235] transition-colors shadow-none"
-              icon={<Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
-            >
-              Schedule
-            </AButton>
-            <AButton
-              type="button"
-              onClick={sendMode === "auto" ? handleSendWhatsApp : () => handleManualWhatsApp()}
-              className="flex items-center gap-[5px] sm:gap-[7px] !border-transparent !bg-[#10B981] !text-white !text-[11.5px] sm:!text-[12.5px] font-[600] px-[12px] sm:px-[17px] py-[6px] sm:py-[9px] !h-auto !rounded-[10px] cursor-pointer whitespace-nowrap hover:brightness-105 transition-all shadow-none"
-              icon={<Send className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
-            >
-              Send
-            </AButton>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

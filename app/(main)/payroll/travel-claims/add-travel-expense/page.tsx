@@ -313,7 +313,7 @@ export default function AddTravelExpensePage() {
       }
 
       await axios.post(
-        `${process.env.NEXT_PUBLIC_URL_LOCAL}/mobile/addTravelExpense`,
+        `${process.env.NEXT_PUBLIC_URL}/mobile/addTravelExpense`,
         formData1,
         {
           headers: {

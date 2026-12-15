@@ -32,6 +32,7 @@ export const {
               Password: credentials?.password,
               Year: credentials.Year,
               Comp_Code: credentials.Comp_Code,
+              isHrSetu: true,
             },
             {
               headers: {

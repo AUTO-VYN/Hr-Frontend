@@ -737,8 +737,8 @@ function EmployeeMasterContent() {
   }, [dynamicFields]);
 
   // ===== Left sidebar sections (screenshot style) =====
-  const SECTIONS = useMemo(
-    () => [
+  const SECTIONS = useMemo(() => {
+    const allSections = [
       {
         key: "identity",
         label: "Basic Info",
@@ -805,9 +805,31 @@ function EmployeeMasterContent() {
         desc: "Resignation/separation details.",
         total: allSectionFields.separation?.length ?? 0,
       },
-    ],
-    [allSectionFields],
-  );
+    ];
+
+    const isAdmin = user?.name?.toUpperCase() === "ADMIN";
+    if (isAdmin) return allSections;
+
+    const role1Keys: string[] = Array.isArray(user?.role1) ? user.role1 : [];
+    const SECTION_ROLE_KEYS: Record<string, string> = {
+      identity: "1.1.4",
+      info: "1.1.4",
+      personal: "1.1.5",
+      salary: "1.1.12",
+      education: "1.1.6",
+      work: "1.1.11",
+      mobile: "1.1.9",
+      asset: "1.1.8",
+      doc: "1.1.10",
+      others: "1.1.8",
+      separation: "1.1.7",
+    };
+
+    return allSections.filter((sec) => {
+      const reqKey = SECTION_ROLE_KEYS[sec.key];
+      return Boolean(reqKey && role1Keys.includes(reqKey));
+    });
+  }, [allSectionFields, user?.name, user?.role1]);
 
   const IGNORED_SCAN_NAMES = useMemo(
     () =>
@@ -3699,10 +3721,10 @@ function EmployeeMasterContent() {
                 <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
                   <div>
                     <h2 className="text-3xl font-bold text-[#101828] dark:text-white">
-                      {activeMeta.label}
+                      {activeMeta?.label || "No Section Access"}
                     </h2>
                     <p className="text-sm text-[#667085] dark:text-[#A0A7B4] mt-1">
-                      {activeMeta.desc}
+                      {activeMeta?.desc || ""}
                     </p>
                   </div>
                   <div className="flex items-center gap-3 p-4">
