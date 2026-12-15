@@ -202,7 +202,7 @@ export default function LoanAdvanceRequestPage() {
     setIsClicked(true);
     try {
       const response = await axios.get(
-        `${process.env.NEXT_PUBLIC_URL_LOCAL}/AdvDeduction/LoanRequest`,
+        `${process.env.NEXT_PUBLIC_URL}/AdvDeduction/LoanRequest`,
         {
           headers: {
             compcode: activeUser?.Comp_Code,
@@ -415,7 +415,7 @@ export default function LoanAdvanceRequestPage() {
     setIsClicked(true);
     try {
       const response = await axios.post(
-        `${process.env.NEXT_PUBLIC_URL_LOCAL}/AdvDeduction/canclerequest`,
+        `${process.env.NEXT_PUBLIC_URL}/AdvDeduction/canclerequest`,
         { UTD },
         {
           headers: {
@@ -539,7 +539,7 @@ export default function LoanAdvanceRequestPage() {
     setIsClicked(true);
     try {
       const response = await axios.post(
-        `${process.env.NEXT_PUBLIC_URL_LOCAL}/AdvDeduction/saveadvLoanDed`,
+        `${process.env.NEXT_PUBLIC_URL}/AdvDeduction/saveadvLoanDed`,
         payload,
         {
           headers: {

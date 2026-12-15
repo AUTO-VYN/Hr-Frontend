@@ -41,6 +41,7 @@ type CardViewProps = {
   globalSearch?: string;
   setGlobalSearch?: (value: string) => void;
   isLoading?: boolean;
+  renderCard?: (item: any, index: number) => React.ReactNode;
 };
 
 const CardView = ({
@@ -51,6 +52,7 @@ const CardView = ({
   globalSearch,
   setGlobalSearch,
   isLoading = false,
+  renderCard,
 }: CardViewProps) => {
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [selectedEmployee, setSelectedEmployee] = useState<any>(null);
@@ -96,6 +98,18 @@ const CardView = ({
     setIsDialogOpen(false);
     setSelectedEmployee(null);
   };
+
+  if (renderCard) {
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {data.map((item, idx) => (
+          <React.Fragment key={item?.column_name || item?.id || idx}>
+            {renderCard(item, idx)}
+          </React.Fragment>
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div>

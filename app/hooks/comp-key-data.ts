@@ -99,6 +99,8 @@ export const useSecureStorage = () => {
             Mnd_Add_Rmk:value?.Mnd_Add_Rmk,
             Show_Address_On_MP_Img:value?.Show_Address_On_MP_Img,
             MP_IMG_REQUIRED:value?.MP_IMG_REQUIRED,
+            Is_Add_Emp_Bonus:value?.Is_Add_Emp_Bonus,
+            PF_Amount:value?.PF_Amount,
         };
 
         const encrypted = encrypt(filteredData);

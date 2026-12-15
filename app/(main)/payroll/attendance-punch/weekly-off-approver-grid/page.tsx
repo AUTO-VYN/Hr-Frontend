@@ -284,7 +284,7 @@ export default function WeeklyOffApproverGridPage() {
       approveButtonText="Approve"
       columns={columns}
       selectKey="Tran_id"
-      fetchApiUrl={`${process.env.NEXT_PUBLIC_URL_LOCAL}/mobile/WOApproverView`}
+      fetchApiUrl={`${process.env.NEXT_PUBLIC_URL}/mobile/WOApproverView`}
       fetchMethod="POST"
       buildFetchParams={buildFetchParams}
       mapRowData={mapRowData}

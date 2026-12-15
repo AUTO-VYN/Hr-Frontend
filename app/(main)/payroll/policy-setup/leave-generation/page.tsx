@@ -742,7 +742,7 @@ const ManualLeaveGeneration = () => {
 
               <AButton
                 type="button"
-                variant="default"
+                variant="primary"
                 onClick={handleGenerate}
                 className="min-w-[180px]"
               >

@@ -40,6 +40,7 @@ type Props = {
   labelClassName?: string;
   hideChevron?: boolean;
   showBadges?: boolean;
+  isClearable?: boolean;
 };
 
 const Eselect = ({
@@ -64,6 +65,7 @@ const Eselect = ({
   labelClassName,
   hideChevron,
   showBadges,
+  isClearable = false,
 }: Props) => {
   const [inputValue, setInputValue] = useState("");
   const [selectedOptions, setSelectedOptions] = useState<Option[]>([]);
@@ -596,6 +598,20 @@ const Eselect = ({
             placeholder
           )}
         </div>
+
+          {!disabled && !isMulti && isClearable && initialValue ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleInputChange(name, "");
+            }}
+            className="text-slate-400 hover:text-rose-500 px-1 text-base font-bold leading-none shrink-0"
+            title="Clear"
+          >
+            ×
+          </button>
+        ) : null}
 
         {!disabled && !hideChevron ? (
           <BiChevronDown

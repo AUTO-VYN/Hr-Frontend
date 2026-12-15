@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import * as Icons from "lucide-react";
 import { ChevronRight, ChevronsLeft, ChevronsRight, GitBranch, X } from "lucide-react";
-import { PAYROLL_MODULES } from "@/constant/modules";
+import { PAYROLL_MODULES, treeData } from "@/constant/modules";
 import { useSession } from "next-auth/react";
 import { useCurrentUser } from "@/app/hooks/use-current-user";
 import { logoutAction } from "@/action/loginAction";
@@ -311,7 +311,35 @@ export default function Sidebar() {
 
         {/* modules */}
         <nav className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-2.5 pb-2 overscroll-contain touch-pan-y light-scroll custom-scrollbar">
-          {PAYROLL_MODULES.map((group) => {
+          {(() => {
+            const isAdmin = user?.name?.toUpperCase() === "ADMIN";
+            const roleKeys: string[] = Array.isArray(user?.role) ? user.role : [];
+            const allowedTitles = new Set<string>();
+            if (!isAdmin && roleKeys.length > 0) {
+              const walk = (nodes: any[], parentAllowed = false) => {
+                nodes?.forEach((n) => {
+                  const selfAllowed = parentAllowed || roleKeys.includes(n.key);
+                  if (selfAllowed && n.title) {
+                    allowedTitles.add(
+                      String(n.title).replace(/\|/g, "").trim().toLowerCase()
+                    );
+                  }
+                  if (n.children?.length) walk(n.children, selfAllowed);
+                });
+              };
+              walk(treeData);
+            }
+            const visibleGroups =
+              isAdmin || roleKeys.length === 0
+                ? PAYROLL_MODULES
+                : PAYROLL_MODULES.map((g) => ({
+                    ...g,
+                    items: g.items.filter((it) =>
+                      allowedTitles.has(it.name.trim().toLowerCase())
+                    ),
+                  })).filter((g) => g.items.length > 0);
+            return visibleGroups;
+          })().map((group) => {
             const isOpen = openGroup === group.slug;
             const holdsActive = pathname?.includes(`/payroll/${group.slug}/`);
             return (
