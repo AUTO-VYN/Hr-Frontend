@@ -526,7 +526,7 @@ const Eselect = ({
       {title ? (
         <label
           className={cn(
-            "flex items-center gap-2 text-[12px] font-medium leading-none text-slate-600 dark:text-slate-300 whitespace-nowrap",
+            "flex items-center gap-2 text-[12px] font-medium leading-normal text-slate-600 dark:text-slate-300 whitespace-nowrap",
             labelClassName
           )}
         >
@@ -553,7 +553,7 @@ const Eselect = ({
         onKeyDown={handleTriggerKeyDown}
         tabIndex={disabled ? -1 : 0}
         className={cn(
-          "relative h-9 w-full rounded-xl border bg-white px-3 shadow-sm",
+          "relative h-10 w-full rounded-lg border bg-white px-3 shadow-sm",
           "border-slate-200 text-[13px] text-slate-900",
           "focus-within:ring-4 focus-within:ring-indigo-100 focus-within:border-indigo-400",
           "dark:bg-black dark:text-white dark:border-slate-800 dark:focus-within:ring-indigo-950/40",

@@ -606,9 +606,13 @@ export default function InterviewSchedulingPage() {
   // ============================================================================
   // Initial Data Fetching (Masters & Employees)
   // ============================================================================
+  const hasFetchedMastersRef = useRef(false);
+  const fetchedCandidateTranIdRef = useRef<string | null>(null);
+
   useEffect(() => {
     const compCode = getCompCode();
-    if (!compCode) return;
+    if (!compCode || hasFetchedMastersRef.current) return;
+    hasFetchedMastersRef.current = true;
 
     const fetchMasters = async () => {
       try {
@@ -663,9 +667,11 @@ export default function InterviewSchedulingPage() {
   }, [user, searchParams]);
 
   // Fetch candidate details if tran_id is provided in URL
-  useEffect(() => {
+  
+   useEffect(() => {
     const compCode = getCompCode();
-    if (!compCode) return;
+    if (!compCode || hasFetchedMastersRef.current) return;
+    hasFetchedMastersRef.current = true;
 
     const tranIdParam =
       searchParams.get("tran_id") ||
@@ -673,7 +679,8 @@ export default function InterviewSchedulingPage() {
       searchParams.get("TRAN_ID") ||
       "";
 
-    if (tranIdParam) {
+    if (tranIdParam && fetchedCandidateTranIdRef.current !== tranIdParam) {
+      fetchedCandidateTranIdRef.current = tranIdParam;
       const fetchCandidate = async () => {
         setIsLoading(true);
         try {

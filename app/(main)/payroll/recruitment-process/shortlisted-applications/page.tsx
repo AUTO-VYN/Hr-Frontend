@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import Swal from "sweetalert2";
@@ -229,8 +229,13 @@ export default function ShortlistedApplicationsPage() {
     }
   };
 
+  const hasFetchedDataRef = useRef(false);
+
   useEffect(() => {
-    fetchData();
+    if (user && !hasFetchedDataRef.current) {
+      hasFetchedDataRef.current = true;
+      fetchData();
+    }
   }, [user]);
 
   const applyFilter = (data: any[], filter: string, search: string = "") => {

@@ -114,7 +114,7 @@ export default function LanguageTable({
             <Languages className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
+            <h3 className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight">
               {title}
             </h3>
             {subtitle && (

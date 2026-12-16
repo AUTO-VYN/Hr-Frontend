@@ -216,8 +216,11 @@ export default function ResumeBankPage() {
     }
   };
 
+  const hasFetchedDataRef = useRef(false);
+
   useEffect(() => {
-    if (user) {
+    if (user && !hasFetchedDataRef.current) {
+      hasFetchedDataRef.current = true;
       fetchData();
     }
   }, [user, user?.branch, user?.Comp_Code]);

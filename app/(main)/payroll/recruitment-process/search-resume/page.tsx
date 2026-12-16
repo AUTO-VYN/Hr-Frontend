@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import {
   Download,
@@ -199,8 +199,11 @@ export default function SearchResumePage() {
     user?.name,
   ]);
 
+  const hasFetchedDataRef = useRef(false);
+
   useEffect(() => {
-    if (user) {
+    if (user && !hasFetchedDataRef.current) {
+      hasFetchedDataRef.current = true;
       fetchData();
     }
   }, [user, fetchData]);

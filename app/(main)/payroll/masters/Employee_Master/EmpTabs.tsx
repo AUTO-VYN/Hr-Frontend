@@ -12,7 +12,6 @@ import Docupload from "./DocUpload";
 import WorkDetails from "./WorkDetails";
 import employeview from "../employee-view/page"
 import { useCurrentUser } from "@/app/hooks/use-current-user";
-import { button } from "@/components/ui/button";
 
 type EmpTabsProps = {
   masterData: any;

@@ -934,16 +934,7 @@ const lastMonthThird = new Date(
 
             {/* Export Button */}
             <div className="min-w-0">
-              <AButton
-                type="button"
-                variant="primary"
-                size="sm"
-                icon={<FileSpreadsheet className="w-4 h-4" />}
-                onClick={handleExport}
-                className="!bg-[#4F46E5] hover:!bg-[#4338CA] text-white !h-[38px] px-[17px] text-[12.5px] font-[600] !rounded-[9px] cursor-pointer whitespace-nowrap shadow-none border-transparent w-full sm:w-auto"
-              >
-                Export
-              </AButton>
+             
             </div>
           </div>
         </div>
@@ -1085,17 +1076,8 @@ const lastMonthThird = new Date(
             <span className="text-[11.5px] text-[#64748B] dark:text-[#94A3B8] tabular-nums">
               {activeReportMeta.subtitle}
             </span>
-            <div className="flex-1" />
-            <AButton
-              type="button"
-              variant="outline"
-              size="sm"
-              icon={<Printer className="w-3.5 h-3.5" />}
-              onClick={handlePrint}
-              className="!bg-transparent hover:!bg-[#F1F5F9] dark:hover:!bg-[#182235] !border-[#E2E8F0] dark:!border-[#1F2937] !text-[#1E293B] dark:!text-[#E7ECF3] !text-[12px] !font-[550] !px-[11px] !py-[6px] !h-auto !rounded-[8px] cursor-pointer shadow-none flex items-center gap-[6px]"
-            >
-              Print
-            </AButton>
+           
+         
           </div>
 
           {/* Table Content */}
@@ -1104,7 +1086,7 @@ const lastMonthThird = new Date(
               columns={activeReportMeta.columns}
               data={activeReportMeta.data}
               showTopSearch={false}
-              showExcelExport={false}
+              showExcelExport={true}
               initialPageSize={50}
               headerClassName="!bg-[#F8FAFC] dark:!bg-[#0E1524] !py-[10px] !px-[12px] !text-[10.5px] !font-[700] !tracking-[0.05em] !uppercase !text-[#64748B] dark:!text-[#94A3B8]"
             />

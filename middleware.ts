@@ -13,6 +13,15 @@ export default auth((req) => {
     return;
   }
 
+  // Allow public candidate registration form via QR scan
+  if (
+    !isLoggedIn &&
+    nextUrl.pathname === "/payroll/recruitment-process/candidate-registration-form" &&
+    nextUrl.searchParams.has("v1")
+  ) {
+    return;
+  }
+
   // Not logged in -> only "/" (login) is allowed
   if (!isLoggedIn && nextUrl.pathname !== "/") {
     return Response.redirect(new URL("/", nextUrl));

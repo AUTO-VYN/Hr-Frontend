@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import {
   FileText,
@@ -184,12 +184,16 @@ export default function RecruitmentDetailedReportPage() {
     };
   }, []);
 
+  const hasFetchedMastersRef = useRef(false);
+  const hasFetchedDataRef = useRef(false);
+
   // Fetch Master Data (Channels & Clusters)
   useEffect(() => {
     const fetchMasters = async () => {
       const compcode =
         user?.Comp_Code || user?.compcode || user?.COMP_CODE || user?.DB;
-      if (!compcode) return;
+      if (!compcode || hasFetchedMastersRef.current) return;
+      hasFetchedMastersRef.current = true;
 
       try {
         const response = await axios.post(
@@ -329,7 +333,8 @@ export default function RecruitmentDetailedReportPage() {
 
   // Initial Data Load
   useEffect(() => {
-    if (user) {
+    if (user && !hasFetchedDataRef.current) {
+      hasFetchedDataRef.current = true;
       fetchData();
     }
   }, [user]);
