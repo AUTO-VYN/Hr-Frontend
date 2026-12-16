@@ -428,7 +428,7 @@ export default function ConfirmationStatusPage() {
         {
           Loc_code: user?.branch,
           EmpCodes: empcodes,
-          Confirmation_Date: null, // Keeps in probation
+          Confirmation_Date: newProbationDateStr,
           Probation_Date: newProbationDateStr,
           Updated_By: user?.name,
           Remark: confirmationRemark || "Probation extended by 30 days",

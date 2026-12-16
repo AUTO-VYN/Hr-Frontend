@@ -119,52 +119,7 @@ export default function BulkResumeUploadPage() {
   const rowFileInputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   // Manual grid rows
-  const [rows, setRows] = useState<CandidateRow[]>([
-    {
-      name: "ashok kumar",
-      mob_no: "9887564354",
-      high_qualification: "10th",
-      percentage: "80",
-      gender: "Male",
-      experence: "3",
-      current_ctc: "240000",
-      designation: "Customer Care Exe",
-      email: "ashok@autovyn.com",
-      dob: "1996-08-20",
-      skills: "next.js",
-      resume: null,
-      resumeName: "9887564354.pdf",
-    },
-    {
-      name: "shree",
-      mob_no: "98867576",
-      high_qualification: "12th",
-      percentage: "68",
-      gender: "Male",
-      experence: "1",
-      current_ctc: "180000",
-      designation: "Asstt. Bodyshop Advisor",
-      email: "shree@gmail.com",
-      dob: "",
-      skills: "",
-      resume: null,
-    },
-    {
-      name: "",
-      mob_no: "9887313367",
-      high_qualification: "10th",
-      percentage: "",
-      gender: "Select",
-      experence: "2",
-      current_ctc: "",
-      designation: "Accessories Fitter",
-      email: "",
-      dob: "",
-      skills: "NEXT.JS",
-      resume: null,
-      resumeName: "9887313367.pdf",
-    },
-  ]);
+  const [rows, setRows] = useState<CandidateRow[]>([]);
 
   // Toast alert
   const showSideAlert = (
@@ -1084,32 +1039,6 @@ export default function BulkResumeUploadPage() {
                 <span className="text-[11.5px] text-[#64748B] dark:text-[#94A3B8] [font-variant-numeric:tabular-nums]">
                   {rows.length} in grid
                 </span>
-
-                {/* Mode switch for CardView */}
-                <div className="flex items-center bg-[#F1F5F9] dark:bg-[#182235] p-0.5 rounded-[7px] ml-1">
-                  <button
-                    type="button"
-                    onClick={() => setViewMode("table")}
-                    className={`p-1 rounded-[5px] text-[11px] transition-colors ${viewMode === "table"
-                        ? "bg-white dark:bg-[#111827] text-[#1E293B] dark:text-[#E7ECF3] shadow-xs"
-                        : "text-[#64748B] hover:text-[#1E293B] dark:text-[#94A3B8]"
-                      }`}
-                    title="Table view"
-                  >
-                    <TableIcon className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setViewMode("cards")}
-                    className={`p-1 rounded-[5px] text-[11px] transition-colors ${viewMode === "cards"
-                        ? "bg-white dark:bg-[#111827] text-[#1E293B] dark:text-[#E7ECF3] shadow-xs"
-                        : "text-[#64748B] hover:text-[#1E293B] dark:text-[#94A3B8]"
-                      }`}
-                    title="Card view"
-                  >
-                    <LayoutGrid className="w-3.5 h-3.5" />
-                  </button>
-                </div>
               </div>
 
               <div className="flex items-center gap-2">
@@ -1135,17 +1064,7 @@ export default function BulkResumeUploadPage() {
               </div>
             </div>
 
-            {viewMode === "cards" ? (
-              <div className="p-4 border-t border-[#E2E8F0] dark:border-[#1F2937]">
-                <CardView
-                  data={cardViewData}
-                  onCardDoubleClick={(emp) => {
-                    showSideAlert(`Candidate selected: ${emp.EMP_NAME}`, "info");
-                  }}
-                />
-              </div>
-            ) : (
-              /* Table Grid with 14 columns matching prototype */
+            {/* Table Grid with 14 columns matching prototype */}
               <div className="overflow-x-auto">
                 <div className="w-max min-w-full">
                   {/* Headers Grid */}
@@ -1406,7 +1325,6 @@ export default function BulkResumeUploadPage() {
                   )}
                 </div>
               </div>
-            )}
 
             {/* Skipped Alert Banner at bottom of Card */}
             {skippedList.length > 0 && (

@@ -415,11 +415,11 @@ function EmployeeTransferContent() {
               <div className="space-y-3.5">
                 {/* Field 1: New designation */}
                 <div className="space-y-1">
-                  <div className="flex justify-between items-center">
-                    <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                  <div className="flex justify-between items-center gap-2">
+                    <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 shrink-0 whitespace-nowrap">
                       New designation <span className="text-rose-500">*</span>
                     </label>
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-slate-400 truncate min-w-0 text-right">
                       WAS {basicInfo.Designation || "—"}
                     </span>
                   </div>

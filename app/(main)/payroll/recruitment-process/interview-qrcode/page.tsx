@@ -20,7 +20,6 @@ import {
 import { useCurrentUser } from "@/app/hooks/use-current-user";
 import AButton from "@/components/atoms/Button";
 import Eselect from "@/components/atoms/Eselect";
-import ImageA from "@/components/atoms/Image";
 
 // Helper Alert Toast
 const showSideAlert = (
@@ -137,47 +136,41 @@ export default function InterviewQRCodePage() {
   const [hasGeneratedCode, setHasGeneratedCode] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  // Active Codes sample list matching screenshot
-  const [activeCodes, setActiveCodes] = useState<ActiveCodeItem[]>([
-    {
-      id: "1",
-      designation: "Accessories Fitter",
-      location: "Branch - 1",
-      locCode: "1",
-      validUntil: "31 Jul 2026",
-      scans: 48,
-      qrCodeLink: "",
-      token: "1007",
-      walkInWindow: "10:00 – 13:00",
-    },
-    {
-      id: "2",
-      designation: "Customer Care Exe",
-      location: "Branch - 2",
-      locCode: "2",
-      validUntil: "15 Aug 2026",
-      scans: 21,
-      qrCodeLink: "",
-      token: "1008",
-      walkInWindow: "11:00 – 15:00",
-    },
-    {
-      id: "3",
-      designation: "Office Boy",
-      location: "Branch - 1",
-      locCode: "1",
-      validUntil: "05 Aug 2026",
-      scans: 9,
-      qrCodeLink: "",
-      token: "1009",
-      walkInWindow: "10:00 – 13:00",
-    },
-  ]);
+  // Active Codes list (populated dynamically when QR codes are generated)
+  const [activeCodes, setActiveCodes] = useState<ActiveCodeItem[]>([]);
+  const [codesHydrated, setCodesHydrated] = useState(false);
+  const hasFetchedRef = useRef(false);
 
-  // Fetch initial master data
+  // Load saved active codes from localStorage on mount
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("interview_active_codes");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) setActiveCodes(parsed);
+      }
+    } catch (e) {
+      console.error("Failed to load active codes:", e);
+    } finally {
+      setCodesHydrated(true);
+    }
+  }, []);
+
+  // Persist active codes to localStorage whenever they change
+  useEffect(() => {
+    if (!codesHydrated) return;
+    try {
+      localStorage.setItem("interview_active_codes", JSON.stringify(activeCodes));
+    } catch (e) {
+      console.error("Failed to save active codes:", e);
+    }
+  }, [activeCodes, codesHydrated]);
+
+  // Fetch initial master data (once)
   useEffect(() => {
     const compCode = getCompCode();
-    if (compCode) {
+    if (compCode && !hasFetchedRef.current) {
+      hasFetchedRef.current = true;
       fetchMaster();
       fetchPrintHeader();
     }
@@ -516,7 +509,7 @@ export default function InterviewQRCodePage() {
                   initialValue={formData.LOC_CODE}
                   handleInputChange={handleInputChange}
                   placeholder="Select location"
-                  className="!h-9 !rounded-[9px] !text-[12.5px] !border-slate-200 dark:!border-slate-800"
+                  className="!text-[12.5px] !border-slate-200 dark:!border-slate-800"
                 />
               </div>
 
@@ -532,38 +525,16 @@ export default function InterviewQRCodePage() {
                   initialValue={formData.DESIGNATION}
                   handleInputChange={handleInputChange}
                   placeholder="Select designation"
-                  className="!h-9 !rounded-[9px] !text-[12.5px] !border-slate-200 dark:!border-slate-800"
+                  className=" !text-[12.5px] !border-slate-200 dark:!border-slate-800"
                 />
               </div>
 
               {/* Walk-in Window */}
-              <div className="flex flex-col gap-1.5">
-                <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tracking-[0.03em] uppercase">
-                  Walk-in window
-                </span>
-                <Eselect
-                  title=""
-                  name="WALK_IN_WINDOW"
-                  option={SHIFTS}
-                  initialValue={walkInWindow}
-                  handleInputChange={(name: string, val: any) => setWalkInWindow(val)}
-                  placeholder="Select walk-in window"
-                  className="!h-9 !rounded-[9px] !text-[12.5px] !border-slate-200 dark:!border-slate-800"
-                />
-              </div>
+           
 
               {/* Valid Until */}
-              <div className="flex flex-col gap-1.5">
-                <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tracking-[0.03em] uppercase">
-                  Valid until
-                </span>
-                <input
-                  type="date"
-                  value={validUntil}
-                  onChange={(e) => setValidUntil(e.target.value)}
-                  className="w-full h-9 px-2.5 text-[12.5px] rounded-[9px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0E1524] text-slate-900 dark:text-slate-100 outline-none focus:border-[#4F46E5] transition"
-                />
-              </div>
+             
+             
 
               {/* Generate Button */}
               <AButton
@@ -583,8 +554,13 @@ export default function InterviewQRCodePage() {
               Active codes
             </span>
 
-            <div className="flex flex-col gap-1.5 mt-3">
-              {activeCodes.map((item) => {
+            <div className="flex flex-col gap-1.5 mt-3 max-h-[195px] overflow-y-auto custom-scrollbar pr-1">
+              {activeCodes.length === 0 ? (
+                <p className="text-[12px] text-slate-400 dark:text-slate-500 py-2">
+                  No active codes yet. Generate a QR code above to see it here.
+                </p>
+              ) : (
+                activeCodes.map((item) => {
                 const isActive =
                   formData.DESIGNATION === item.designation &&
                   (formData.LOC_CODE === item.locCode || selectedLocationName === item.location);
@@ -638,15 +614,10 @@ export default function InterviewQRCodePage() {
                         {item.location} · till {item.validUntil}
                       </span>
                     </span>
-                    <span className="shrink-0 text-right">
-                      <span className="block text-[13px] font-bold text-slate-900 dark:text-slate-100 tabular-nums">
-                        {item.scans}
-                      </span>
-                      <span className="block text-[10.5px] text-slate-400">scans</span>
-                    </span>
                   </button>
                 );
-              })}
+              })
+              )}
             </div>
           </div>
         </div>

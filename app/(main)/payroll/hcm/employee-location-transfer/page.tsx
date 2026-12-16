@@ -448,10 +448,10 @@ export default function EmployeeLocationTransferPage() {
       return;
     }
 
-    if (!formData.EffectiveDate) {
-      showAlert("Please select effective date.", "warning");
-      return;
-    }
+    // if (!formData.EffectiveDate) {
+    //   showAlert("Please select effective date.", "warning");
+    //   return;
+    // }
 
     if (!formData.Reason.trim()) {
       showAlert("Please enter transfer reason.", "warning");

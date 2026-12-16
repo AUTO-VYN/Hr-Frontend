@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import Swal from "sweetalert2";
@@ -241,9 +241,12 @@ export default function CreateJobOpeningPage() {
     }
   };
 
+  const hasFetchedInitialRef = useRef(false);
+
   useEffect(() => {
     const compCode = getCompCode();
-    if (compCode) {
+    if (compCode && !hasFetchedInitialRef.current) {
+      hasFetchedInitialRef.current = true;
       fetchTableData();
       fetchDropdowns();
     }

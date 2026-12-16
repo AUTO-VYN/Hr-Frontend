@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import { FilterX, FileSpreadsheet, FileText, FileX, Copy } from "lucide-react";
 import Swal from "sweetalert2";
@@ -69,10 +69,14 @@ export default function CandidateWhatsAppLinkPage() {
   const [channel, setChannel] = useState<string>("ALL");
   const [cluster, setCluster] = useState<string>("ALL");
 
+  const hasFetchedMastersRef = useRef(false);
+  const hasFetchedDataRef = useRef(false);
+
   // Fetch master options
   useEffect(() => {
     const fetchMasterData = async () => {
-      if (!user) return;
+      if (!user || hasFetchedMastersRef.current) return;
+      hasFetchedMastersRef.current = true;
 
       try {
         const response = await axios.post(
@@ -161,7 +165,8 @@ export default function CandidateWhatsAppLinkPage() {
 
   // Initial load
   useEffect(() => {
-    if (user) {
+    if (user && !hasFetchedDataRef.current) {
+      hasFetchedDataRef.current = true;
       fetchData();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -409,7 +414,7 @@ export default function CandidateWhatsAppLinkPage() {
               variant="primary"
               size="md"
               onClick={fetchData}
-              className="w-full h-9 bg-[#4338CA] hover:bg-[#3730a3] text-white font-semibold rounded-xl text-sm shadow-xs cursor-pointer"
+              className="w-full h-10 bg-[#4338CA] hover:bg-[#3730a3] text-white font-semibold rounded-xl text-md     shadow-xs cursor-pointer"
             >
               Show
             </AButton>

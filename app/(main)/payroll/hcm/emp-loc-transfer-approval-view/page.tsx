@@ -89,10 +89,11 @@ const getCurrentDate = (monthsBack = 0) => {
   )}-${String(day).padStart(2, "0")}`;
 };
 
-const getApprovalLevel = (value: any): ApprovalLevel => {
+const getApprovalLevel = (value: any, approverName?: any): ApprovalLevel => {
   if (value === 1 || value === "1") return "approved";
   if (value === 0 || value === "0") return "rejected";
   if (value === 2 || value === "2") return "pending";
+  if (approverName && String(approverName).trim() !== "") return "pending";
   return "waiting";
 };
 
@@ -902,8 +903,8 @@ const result = await axios.post(
         accessor: "approvalChain",
         disableSortBy: true,
         getExcelValue: ({ item }: any) => {
-          const getLevelColor = (stat: any) => {
-            const level = getApprovalLevel(stat);
+          const getLevelColor = (stat: any, approverName?: any) => {
+            const level = getApprovalLevel(stat, approverName);
             if (level === "approved") return "FF10B981"; // Green
             if (level === "rejected") return "FFE11D48"; // Red
             if (level === "pending") return "FFF59E0B"; // Amber / Orange
@@ -915,7 +916,7 @@ const result = await axios.post(
               {
                 text: "L1",
                 font: {
-                  color: { argb: getLevelColor(item?.APPR_1_STAT) },
+                  color: { argb: getLevelColor(item?.APPR_1_STAT, item?.apr1_name) },
                   bold: true,
                 },
               },
@@ -923,7 +924,7 @@ const result = await axios.post(
               {
                 text: "L2",
                 font: {
-                  color: { argb: getLevelColor(item?.APPR_2_STAT) },
+                  color: { argb: getLevelColor(item?.APPR_2_STAT, item?.apr2_name) },
                   bold: true,
                 },
               },
@@ -931,7 +932,7 @@ const result = await axios.post(
               {
                 text: "L3",
                 font: {
-                  color: { argb: getLevelColor(item?.APPR_3_STAT) },
+                  color: { argb: getLevelColor(item?.APPR_3_STAT, item?.apr3_name) },
                   bold: true,
                 },
               },
@@ -946,19 +947,19 @@ const result = await axios.post(
             {
               label: "L1",
               name: item.apr1_name,
-              status: getApprovalLevel(item.APPR_1_STAT),
+              status: getApprovalLevel(item.APPR_1_STAT, item.apr1_name),
               remark: item.APPR_1_REM,
             },
             {
               label: "L2",
               name: item.apr2_name,
-              status: getApprovalLevel(item.APPR_2_STAT),
+              status: getApprovalLevel(item.APPR_2_STAT, item.apr2_name),
               remark: item.APPR_2_REM,
             },
             {
               label: "L3",
               name: item.apr3_name,
-              status: getApprovalLevel(item.APPR_3_STAT),
+              status: getApprovalLevel(item.APPR_3_STAT, item.apr3_name),
               remark: item.APPR_3_REM,
             },
           ];
@@ -1388,7 +1389,7 @@ const result = await axios.post(
                       statusDialogRequest.apr1_name ||
                       statusDialogRequest.APPR_1_NAME ||
                       "",
-                    status: getApprovalLevel(statusDialogRequest.APPR_1_STAT),
+                    status: getApprovalLevel(statusDialogRequest.APPR_1_STAT, statusDialogRequest.apr1_name),
                     remark: statusDialogRequest.APPR_1_REM,
                     isDefined: Boolean(
                       (statusDialogRequest.apr1_name &&
@@ -1411,7 +1412,7 @@ const result = await axios.post(
                       statusDialogRequest.apr2_name ||
                       statusDialogRequest.APPR_2_NAME ||
                       "",
-                    status: getApprovalLevel(statusDialogRequest.APPR_2_STAT),
+                    status: getApprovalLevel(statusDialogRequest.APPR_2_STAT, statusDialogRequest.apr2_name),
                     remark: statusDialogRequest.APPR_2_REM,
                     isDefined: Boolean(
                       (statusDialogRequest.apr2_name &&
@@ -1434,7 +1435,7 @@ const result = await axios.post(
                       statusDialogRequest.apr3_name ||
                       statusDialogRequest.APPR_3_NAME ||
                       "",
-                    status: getApprovalLevel(statusDialogRequest.APPR_3_STAT),
+                    status: getApprovalLevel(statusDialogRequest.APPR_3_STAT, statusDialogRequest.apr3_name),
                     remark: statusDialogRequest.APPR_3_REM,
                     isDefined: Boolean(
                       (statusDialogRequest.apr3_name &&

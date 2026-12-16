@@ -620,9 +620,9 @@ export default function ManpowerBudgetDashboard() {
       {/* ────────────────────────────────────────────────────────────────────────── */}
       {/* 3. MAIN DASHBOARD CONTENT (LEFT: 1fr | RIGHT: 380px) */}
       {/* ────────────────────────────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_380px] gap-[14px] items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-[14px] items-start">
         {/* ── LEFT COLUMN (OPEN POSITIONS & EXCESS) ────────────────────────── */}
-        <div className="flex flex-col gap-[14px]">
+        <div className="lg:col-span-3 flex flex-col gap-[14px]">
           {/* Section 1: Open positions */}
           <div className="bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1F2937] rounded-[12px] p-[17px_19px_20px_19px] shadow-[0_1px_2px_rgba(15,23,42,.04),0_10px_26px_-14px_rgba(15,23,42,.14)] dark:shadow-[0_1px_2px_rgba(0,0,0,.4),0_10px_26px_-14px_rgba(0,0,0,.6)]">
             <div className="flex items-center gap-[10px] mb-[4px]">
@@ -802,105 +802,9 @@ export default function ManpowerBudgetDashboard() {
           </div>
         </div>
 
-        {/* ── RIGHT COLUMN (SALARY BUDGET & THIS MONTH) ───────────────────── */}
-        <div className="flex flex-col gap-[12px]">
-          {/* Card 1: Salary budget */}
-          <div className="bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1F2937] rounded-[12px] p-[16px_18px_18px_18px] shadow-[0_1px_2px_rgba(15,23,42,.04),0_10px_26px_-14px_rgba(15,23,42,.14)] dark:shadow-[0_1px_2px_rgba(0,0,0,.4),0_10px_26px_-14px_rgba(0,0,0,.6)]">
-            <div className="flex items-center gap-[9px] mb-[13px]">
-              <span className="w-[26px] h-[26px] rounded-[8px] grid place-items-center bg-[#EEF2FF] dark:bg-[#1E1B4B] text-[#4F46E5] dark:text-[#8B84FF] shrink-0">
-                <Wallet className="w-4 h-4 stroke-[1.75]" />
-              </span>
-              <h2 className="m-0 text-[14px] font-[600] text-[#1E293B] dark:text-[#E7ECF3]">
-                Salary budget
-              </h2>
-            </div>
-
-            <div className="flex items-baseline gap-[8px]">
-              {isLoading ? (
-                <div className="h-[29px] w-[75px] rounded-[6px] bg-slate-200 dark:bg-slate-700/60 animate-pulse my-[1px]" />
-              ) : (
-                <>
-                  <span className="text-[24px] font-[650] tracking-[-0.02em] tabular-nums text-[#1E293B] dark:text-[#E7ECF3]">
-                    {stats.usedPct}%
-                  </span>
-                  <span className="text-[12px] text-[#64748B] dark:text-[#94A3B8]">
-                    of approved budget used
-                  </span>
-                </>
-              )}
-            </div>
-
-            {/* 8px rounded progress bar */}
-            <div className="h-[8px] rounded-full bg-[#F8FAFC] dark:bg-[#0E1524] relative overflow-hidden mt-[12px]">
-              {isLoading ? (
-                <div className="h-full w-full bg-slate-200 dark:bg-slate-700/60 animate-pulse" />
-              ) : (
-                <span
-                  style={{
-                    width: `${Math.min(100, stats.usedPct)}%`,
-                    background: stats.salaryTint,
-                  }}
-                  className="absolute inset-[0_auto_0_0] rounded-full transition-all duration-300"
-                />
-              )}
-            </div>
-
-            {/* Breakdown table list */}
-            <div className="flex flex-col gap-[7px] mt-[14px] pt-[13px] border-t border-[#E2E8F0] dark:border-[#1F2937]">
-              {isLoading ? (
-                <div className="flex flex-col gap-[9px] py-1">
-                  <div className="flex justify-between items-center">
-                    <div className="h-[14px] w-[100px] rounded bg-slate-100 dark:bg-slate-800 animate-pulse" />
-                    <div className="h-[14px] w-[70px] rounded bg-slate-200 dark:bg-slate-700/60 animate-pulse" />
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <div className="h-[14px] w-[110px] rounded bg-slate-100 dark:bg-slate-800 animate-pulse" />
-                    <div className="h-[14px] w-[70px] rounded bg-slate-200 dark:bg-slate-700/60 animate-pulse" />
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <div className="h-[14px] w-[90px] rounded bg-slate-100 dark:bg-slate-800 animate-pulse" />
-                    <div className="h-[14px] w-[60px] rounded bg-slate-200 dark:bg-slate-700/60 animate-pulse" />
-                  </div>
-                </div>
-              ) : (
-                <>
-                  <div className="flex gap-[10px] items-baseline text-[12.5px]">
-                    <span className="flex-1 min-w-0 text-[#64748B] dark:text-[#94A3B8]">
-                      Approved budget
-                    </span>
-                    <span className="shrink-0 font-[600] tabular-nums text-[#1E293B] dark:text-[#E7ECF3]">
-                      ₹{stats.salBudget.toLocaleString("en-IN")} L
-                    </span>
-                  </div>
-
-                  <div className="flex gap-[10px] items-baseline text-[12.5px]">
-                    <span className="flex-1 min-w-0 text-[#64748B] dark:text-[#94A3B8]">
-                      Actual salary cost
-                    </span>
-                    <span className="shrink-0 font-[600] tabular-nums text-[#1E293B] dark:text-[#E7ECF3]">
-                      ₹{stats.salActual.toLocaleString("en-IN")} L
-                    </span>
-                  </div>
-
-                  <div className="flex gap-[10px] items-baseline text-[12.5px]">
-                    <span className="flex-1 min-w-0 text-[#64748B] dark:text-[#94A3B8]">
-                      {stats.salActual > stats.salBudget ? "Over budget by" : "Head-room left"}
-                    </span>
-                    <span
-                      style={{
-                        color: stats.salActual > stats.salBudget ? "#E11D48" : "#10B981",
-                      }}
-                      className="shrink-0 font-[600] tabular-nums"
-                    >
-                      ₹{Math.abs(stats.salBudget - stats.salActual).toLocaleString("en-IN")} L
-                    </span>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-
-          {/* Card 2: This month activities (All values connected to live API) */}
+        {/* ── RIGHT COLUMN (THIS MONTH) ─────────────────────────────────── */}
+        <div className="lg:col-span-1 flex flex-col gap-[12px]">
+          {/* Card: This month activities (All values connected to live API) */}
           <div className="bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1F2937] rounded-[12px] p-[16px_18px_18px_18px] shadow-[0_1px_2px_rgba(15,23,42,.04),0_10px_26px_-14px_rgba(15,23,42,.14)] dark:shadow-[0_1px_2px_rgba(0,0,0,.4),0_10px_26px_-14px_rgba(0,0,0,.6)]">
             <div className="flex items-center gap-[9px] mb-[13px]">
               <span className="w-[26px] h-[26px] rounded-[8px] grid place-items-center bg-[#EEF2FF] dark:bg-[#1E1B4B] text-[#4F46E5] dark:text-[#8B84FF] shrink-0">

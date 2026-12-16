@@ -142,7 +142,7 @@ export default function EmployeeMiniHeader({
                   variant="outline"
                   onClick={handleGenerateCode}
                   disabled={SaveDisable}
-                  className="w-full sm:w-auto h-11 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-black text-slate-700 dark:text-slate-200 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap shadow-xs"
+                  className="w-full  sm:w-auto h-12 px-3.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-black text-slate-700 dark:text-slate-200 text-md font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap shadow-xs"
                 >
                   <RotateCw className="h-3.5 w-3.5" />
                   <span>Generate new code</span>

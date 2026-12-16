@@ -337,9 +337,12 @@ export default function CandidateRegistrationPage() {
   // ============================================================================
   // Initial Data Fetching (Dropdowns, Candidate Data by Tran_id)
   // ============================================================================
+  const hasFetchedDropdownsRef = useRef(false);
+
   useEffect(() => {
     const compCode = getCompCode();
-    if (!compCode) return;
+    if (!compCode || hasFetchedDropdownsRef.current) return;
+    hasFetchedDropdownsRef.current = true;
 
     const fetchDropdowns = async () => {
       try {
@@ -1072,7 +1075,7 @@ export default function CandidateRegistrationPage() {
       {/* ────────────────────────────────────────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
             Candidate registration
           </h1>
           <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 font-medium mt-1">
@@ -1833,7 +1836,7 @@ export default function CandidateRegistrationPage() {
                     <GraduationCap className="h-5 w-5" />
                   </div>
                   <div>
-                    <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
+                    <h3 className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight">
                       Education details
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-400 dark:text-slate-500 font-medium">

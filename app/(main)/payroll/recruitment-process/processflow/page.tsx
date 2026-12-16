@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import {
@@ -606,7 +606,13 @@ export default function ProcessflowPage() {
     setIsLoading(false);
   };
 
+  const lastFetchKeyRef = useRef<string | null>(null);
+
   useEffect(() => {
+    if (!user) return;
+    const fetchKey = `${activePreset ?? ""}|${dateRange?.from ?? ""}|${dateRange?.to ?? ""}`;
+    if (lastFetchKeyRef.current === fetchKey) return;
+    lastFetchKeyRef.current = fetchKey;
     fetchDashboardData(activePreset, dateRange);
   }, [user, activePreset, dateRange]);
 

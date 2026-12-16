@@ -89,12 +89,12 @@ const v = event.target.value;
       {showLabel && (
         <label
           className={cn(
-            "flex items-center gap-2 text-[12px] font-medium leading-none text-slate-600 dark:text-slate-300 max-w-full overflow-hidden",
+            "flex items-center gap-2 text-[12px] font-medium leading-normal text-slate-600 dark:text-slate-300 max-w-full",
             labelClassName,
           )}
           htmlFor={name}
         >
-          <span className="shrink-0">{ShortName ? title : toTitleCase(title)}</span>
+          <span className="truncate">{ShortName ? title : toTitleCase(title)}</span>
           {redlabel ? <span className="text-red-500 shrink-0">{redlabel}</span> : null}
           {errorMessage ? (
             <span
@@ -113,7 +113,7 @@ const v = event.target.value;
           placeholder={placeholder}
           className={cn(
             // base
-            "h-9 w-full rounded-xl border px-3 text-[13px] shadow-sm outline-none",
+            "h-10 w-full rounded-lg border px-3 text-[13px] shadow-sm outline-none",
             // light
             "bg-white text-slate-900 border-slate-200 placeholder:text-slate-400",
             "focus-visible:ring-4 focus-visible:ring-indigo-100 focus-visible:border-indigo-400",

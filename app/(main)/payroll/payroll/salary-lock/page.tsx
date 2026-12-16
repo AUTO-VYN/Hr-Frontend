@@ -366,7 +366,7 @@ const fetchBranchEmployeeCounts = useCallback(async () => {
   }
 
   try {
-    const response = await axios.postt(
+    const response = await axios.post(
       `${process.env.NEXT_PUBLIC_URL}/ars/getEmployeeCountByBranchRegion`,
       {
         params: {

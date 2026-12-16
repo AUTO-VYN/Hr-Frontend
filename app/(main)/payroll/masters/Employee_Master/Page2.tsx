@@ -3,7 +3,6 @@
 import Acheckbox from "@/components/atoms/Checkbox";
 import Einput from "@/components/atoms/Einput";
 import Eselect from "@/components/atoms/Eselect";
-import SmallTitle from "@/components/atoms/smallTitle";
 import { useFormData } from "./Context/FormDataContext";
 import { useEffect, useState } from "react";
 import YNDynamicTable from "@/components/atoms/YNDynamicTable";
